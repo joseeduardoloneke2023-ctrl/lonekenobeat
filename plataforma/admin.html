@@ -13,14 +13,14 @@
     <!-- Font Awesome Icons 6.5.1 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     
-    <!-- SweetAlert2 CSS e JS -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<!-- SweetAlert2 -->
+    <script defer src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     
     <!-- Firebase SDK Compat v10.8.0 -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
 
     <style>
         :root {
@@ -392,6 +392,9 @@
             <div class="menu-item" onclick="switchView('products', this)">
                 <i class="fa-solid fa-box-archive"></i> Produtos & Beats
             </div>
+            <div class="menu-item" onclick="switchView('promo-notifications', this)">
+                <i class="fa-solid fa-bullhorn" style="color:#FF6B00;"></i> Promoção 24h & Notificações
+            </div>
             <div class="menu-item" onclick="switchView('access', this)">
                 <i class="fa-solid fa-key" style="color:var(--success);"></i> Conceder / Revogar Acesso
             </div>
@@ -548,6 +551,95 @@
                 </div>
             </section>
 
+            <!-- NOVA VIEW: PROMOÇÃO 24H E NOTIFICAÇÕES -->
+            <section id="view-promo-notifications" class="panel-view">
+                <h2 class="view-title"><i class="fa-solid fa-bullhorn" style="color:#FF6B00;"></i> Promoção 24h & Central de Notificações</h2>
+                <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:2rem;">Lance produtos em oferta relâmpago por 24 horas (expira automaticamente) e envie notificações de serviços e novidades aos clientes.</p>
+
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:1.5rem; margin-bottom:2.5rem;">
+                    <!-- CARD 1: LANÇAR PROMOÇÃO 24H -->
+                    <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; display:flex; flex-direction:column; gap:1rem;">
+                        <h3 style="font-family:'Montserrat',sans-serif; font-size:1.1rem; font-weight:800; color:#FF6B00;">
+                            <i class="fa-solid fa-fire-flame-curved"></i> Lançar Produto em Promoção 24h
+                        </h3>
+                        <div>
+                            <label class="form-label">Selecione o Produto</label>
+                            <select id="promo-product-select" class="search-input" style="cursor:pointer;">
+                                <option value="">Carregando produtos...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Preço Promocional 24h (em Kz)</label>
+                            <input type="number" id="promo-price-input" class="search-input" placeholder="Ex: 5000">
+                        </div>
+                        <button type="button" class="btn-action btn-primary" onclick="launchPromo24h()">
+                            <i class="fa-solid fa-bolt"></i> Ativar Promoção por 24 Horas
+                        </button>
+                    </div>
+
+                    <!-- CARD 2: ENVIAR NOTIFICAÇÃO DE SERVIÇO / NOVIDADE -->
+                    <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; display:flex; flex-direction:column; gap:1rem;">
+                        <h3 style="font-family:'Montserrat',sans-serif; font-size:1.1rem; font-weight:800; color:var(--info);">
+                            <i class="fa-solid fa-bell"></i> Enviar Notificação aos Clientes
+                        </h3>
+                        <div>
+                            <label class="form-label">Tipo de Notificação</label>
+                            <select id="notif-type-select" class="search-input" style="cursor:pointer;">
+                                <option value="service">Serviços Disponíveis (Mix/Master, Beats, etc.)</option>
+                                <option value="new_product">Novos Produtos Disponíveis</option>
+                                <option value="link_updated">Atualização de Links</option>
+                                <option value="general">Aviso / Novidade Geral</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Título da Notificação</label>
+                            <input type="text" id="notif-title-input" class="search-input" placeholder="Ex: Novo Serviço de Mixagem & Masterização Aberto!">
+                        </div>
+                        <div>
+                            <label class="form-label">Mensagem</label>
+                            <textarea id="notif-message-input" class="search-input" style="height:70px; resize:none;" placeholder="Descreva os detalhes para os clientes..."></textarea>
+                        </div>
+                        <button type="button" class="btn-action btn-success" onclick="sendCustomNotification()">
+                            <i class="fa-solid fa-paper-plane"></i> Publicar Notificação
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TABELA DE PROMOÇÕES 24H ATIVAS / RECENTES -->
+                <h3 style="font-family:'Montserrat',sans-serif; font-size:1.15rem; font-weight:800; margin-bottom:1rem;">Promoções 24h Configuradas</h3>
+                <div class="table-container" style="margin-bottom:2.5rem;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Preço Normal</th>
+                                <th>Preço Promo 24h</th>
+                                <th>Estado / Expira em</th>
+                                <th style="text-align:right;">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="active-promos-table-body"></tbody>
+                    </table>
+                </div>
+
+                <!-- TABELA DE NOTIFICAÇÕES PUBLICADAS -->
+                <h3 style="font-family:'Montserrat',sans-serif; font-size:1.15rem; font-weight:800; margin-bottom:1rem;">Histórico de Notificações Enviadas</h3>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Tipo</th>
+                                <th>Título</th>
+                                <th>Mensagem</th>
+                                <th style="text-align:right;">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-notifications-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
             <!-- 5. CHAT SUPPORT VIEW -->
             <section id="view-chat" class="panel-view">
                 <h2 class="view-title"><i class="fa-solid fa-comments" style="color:var(--primary);"></i> Central de Suporte Chat</h2>
@@ -577,9 +669,14 @@
                         <h2 class="view-title"><i class="fa-solid fa-users" style="color:var(--primary);"></i> Base de Usuários Cadastrados</h2>
                         <p style="color:var(--text-muted); font-size:0.95rem;">Lista completa de contas sincronizadas no banco de dados.</p>
                     </div>
-                    <button class="btn-action btn-secondary" onclick="loadUsers()">
-                        <i class="fa-solid fa-arrows-rotate"></i> Atualizar Lista
-                    </button>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button class="btn-action btn-primary" onclick="openCreateUserModal()">
+                            <i class="fa-solid fa-user-plus"></i> Criar Conta de Usuário
+                        </button>
+                        <button class="btn-action btn-secondary" onclick="loadUsers()">
+                            <i class="fa-solid fa-arrows-rotate"></i> Atualizar Lista
+                        </button>
+                    </div>
                 </div>
 
                 <div class="table-container">
@@ -641,6 +738,62 @@
                     <i class="fa-solid fa-check-double"></i> Confirmar & Salvar Permissões
                 </button>
             </div>
+        </div>
+    </div>
+
+<!-- MODAL: CRIAR CONTA DE USUÁRIO -->
+    <div id="create-user-modal" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.85); backdrop-filter:blur(12px); display:none; align-items:center; justify-content:center; z-index:2000; padding:1.5rem;">
+        <div style="background:#0B0B10; border:1px solid var(--border-color); border-radius:24px; width:100%; max-width:560px; max-height:90vh; overflow-y:auto; padding:2rem; box-shadow:0 30px 60px rgba(0,0,0,0.95);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; border-bottom:1px solid var(--border-color); padding-bottom:1rem;">
+                <h3 style="font-family:'Montserrat',sans-serif; font-size:1.25rem; font-weight:800; display:flex; align-items:center; gap:10px;">
+                    <i class="fa-solid fa-user-plus" style="color:var(--primary);"></i> <span>Criar Conta de Usuário</span>
+                </h3>
+                <button onclick="closeCreateUserModal()" class="icon-btn" style="width:32px; height:32px; border:none; background:rgba(255,255,255,0.05);"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="form-create-user" onsubmit="submitCreateUser(event)" style="display:flex; flex-direction:column; gap:1.1rem;">
+                <div>
+                    <label class="form-label"><i class="fa-solid fa-user" style="color:var(--info);"></i> Nome Completo (Opcional)</label>
+                    <input type="text" id="new-user-name" class="search-input" placeholder="Ex: João Silva">
+                </div>
+                <div>
+                    <label class="form-label"><i class="fa-regular fa-envelope" style="color:var(--primary);"></i> E-mail *</label>
+                    <input type="email" id="new-user-email" class="search-input" required placeholder="cliente@email.com">
+                </div>
+                <div>
+                    <label class="form-label"><i class="fa-solid fa-key" style="color:var(--warning);"></i> Senha (mínimo 6 caracteres) *</label>
+                    <input type="password" id="new-user-password" class="search-input" required minlength="6" placeholder="Digite a senha">
+                </div>
+                <div>
+                    <label class="form-label"><i class="fa-brands fa-whatsapp" style="color:var(--success);"></i> WhatsApp (Opcional)</label>
+                    <input type="text" id="new-user-whatsapp" class="search-input" placeholder="+244 9XX XXX XXX">
+                </div>
+                <div>
+                    <label class="form-label"><i class="fa-solid fa-shield-halved" style="color:var(--info);"></i> Tipo de Conta</label>
+                    <select id="new-user-role" class="search-input" style="cursor:pointer;">
+                        <option value="client" selected>Cliente (client)</option>
+                        <option value="admin">Administrador (admin)</option>
+                    </select>
+                </div>
+
+                <!-- PRODUTOS PARA JÁ LIBERAR NA CRIAÇÃO -->
+                <div style="margin-top:0.3rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <label class="form-label" style="margin:0;"><i class="fa-solid fa-box-open" style="color:var(--success);"></i> Liberar Produtos (Opcional)</label>
+                        <button type="button" class="btn-action btn-secondary" onclick="toggleSelectAllNewUserProducts()" style="font-size:0.75rem; padding:4px 10px;">Marcar/Desmarcar Todos</button>
+                    </div>
+                    <div id="new-user-products-list" style="display:flex; flex-direction:column; gap:8px; max-height:200px; overflow-y:auto; padding-right:6px;">
+                        <p style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding:0.75rem;">Carregando produtos...</p>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:1rem; border-top:1px solid var(--border-color); padding-top:1.2rem;">
+                    <button type="button" class="btn-action btn-secondary" onclick="closeCreateUserModal()">Cancelar</button>
+                    <button type="submit" class="btn-action btn-primary" id="btn-create-user-submit">
+                        <i class="fa-solid fa-check"></i> Criar Conta
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -772,1677 +925,970 @@
     </div>
 
     <script>
-        function forceDismissPreloader() {
-            const preloader = document.getElementById('preloader');
-            if (preloader) {
-                preloader.classList.add('fade-out');
-                setTimeout(() => { preloader.style.display = 'none'; }, 200);
-            }
-        }
-
-        // Timer de segurança para nunca travar na tela de preloader
-        window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(forceDismissPreloader, 1500);
-        });
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyAccxyuNdi_E9Dpz0YPnWZwRC6mBU0AcVo",
+    // =========================================================
+    // CONFIGURAÇÃO DO FIREBASE (COLE AQUI AS CHAVES DO SEU PROJETO)
+    // =========================================================
+    const firebaseConfig = {
+        apiKey: "AIzaSyAccxyuNdi_E9Dpz0YPnWZwRC6mBU0AcVo",
             authDomain: "loneke-site-oficial.firebaseapp.com",
             projectId: "loneke-site-oficial",
             storageBucket: "loneke-site-oficial.firebasestorage.app",
             messagingSenderId: "716824234386",
             appId: "1:716824234386:web:9bd3a8359ba388eb0dd94b",
             measurementId: "G-MGJJPNDTM0"
+    };
+
+    let db = null;
+    let auth = null;
+    let storage = null;
+    let editingProductId = null;
+    let currentBillingFilter = 'day';
+    let activeChatUserId = null;
+    let cachedProducts = [];
+    let cachedUsers = [];
+
+    function hidePreloader() {
+        const preloader = document.getElementById('preloader');
+        if (preloader) preloader.classList.add('fade-out');
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function parseFirebaseDate(val) {
+        if (!val) return new Date();
+        if (typeof val.toDate === 'function') return val.toDate();
+        if (val.seconds) return new Date(val.seconds * 1000);
+        return new Date(val);
+    }
+
+    function showToast(msg, type = 'info', title = '') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const icons = { success: 'fa-circle-check', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' };
+        const titles = { success: 'Sucesso', warning: 'Atenção', info: 'Informação' };
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.innerHTML = `
+            <i class="fa-solid ${icons[type] || icons.info} toast-icon"></i>
+            <div class="toast-content">
+                <div class="toast-title">${escapeHtml(title || titles[type] || 'Aviso')}</div>
+                <div class="toast-msg">${escapeHtml(msg)}</div>
+            </div>
+        `;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.classList.add('toast-out');
+            setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    }
+
+    function toggleSidebar(force) {
+        const sidebar = document.getElementById('sidebar');
+        if (!sidebar) return;
+        if (typeof force === 'boolean') sidebar.classList.toggle('open', force);
+        else sidebar.classList.toggle('open');
+    }
+
+    function switchView(tabId, menuElement) {
+        document.querySelectorAll('.panel-view').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById('view-' + tabId);
+        if (target) target.classList.add('active');
+
+        document.querySelectorAll('#sidebar .menu-item').forEach(el => el.classList.remove('active'));
+        if (menuElement) {
+            menuElement.classList.add('active');
+        } else {
+            const match = document.querySelector(`#sidebar .menu-item[onclick*="'${tabId}'"]`);
+            if (match) match.classList.add('active');
+        }
+        if (window.innerWidth <= 1024) toggleSidebar(false);
+
+        if (!db) return;
+        if (tabId === 'dashboard') loadDashboardData();
+        if (tabId === 'pending-sales') loadPendingSales();
+        if (tabId === 'products') loadProducts();
+        if (tabId === 'access') loadAccessTable();
+        if (tabId === 'chat') loadChatUsers();
+        if (tabId === 'users') loadUsers();
+    }
+
+    // =========================================================
+    // DASHBOARD & VENDAS PENDENTES
+    // =========================================================
+    function filterBilling(period, btn) {
+        currentBillingFilter = period;
+        document.querySelectorAll('#view-dashboard button[onclick*="filterBilling"]').forEach(b => {
+            b.className = 'btn-action btn-secondary';
+        });
+        if (btn) btn.className = 'btn-action btn-primary';
+        loadDashboardData();
+    }
+
+    async function loadDashboardData() {
+        if (!db) return;
+        try {
+            const [prodSnap, userSnap, salesSnap] = await Promise.all([
+                db.collection('produtos').get(),
+                db.collection('users').get(),
+                db.collection('pedidos').get()
+            ]);
+
+            let approvedRevenue = 0;
+            let pendingCount = 0;
+            const now = Date.now();
+            const limits = { day: 86400000, week: 604800000, month: 2592000000, semester: 15552000000, year: 31536000000 };
+            const maxAge = limits[currentBillingFilter] || limits.day;
+
+            salesSnap.forEach(doc => {
+                const s = doc.data();
+                const status = String(s.status || '').toLowerCase();
+                if (status === 'pendente' || status === 'pending' || status === 'analise') {
+                    pendingCount++;
+                } else if (status === 'aprovado' || status === 'approved' || status === 'concluido') {
+                    const dt = parseFirebaseDate(s.createdAt || s.data).getTime();
+                    if ((now - dt) <= maxAge) {
+                        approvedRevenue += Number(s.valor || s.total || s.amount || 0);
+                    }
+                }
+            });
+
+            document.getElementById('kpi-revenue').innerText = `${approvedRevenue.toLocaleString('pt-AO')} Kz`;
+            document.getElementById('kpi-sales-pending').innerText = pendingCount;
+            document.getElementById('kpi-products-total').innerText = prodSnap.size;
+            document.getElementById('kpi-users').innerText = userSnap.size;
+
+            const badge = document.getElementById('sidebar-pending-badge');
+            if (badge) {
+                badge.innerText = pendingCount;
+                badge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+            }
+        } catch (err) {
+            console.error('Erro no dashboard:', err);
+        }
+    }
+
+    async function loadPendingSales() {
+        if (!db) return;
+        const tbody = document.getElementById('pending-sales-table-body');
+        if (!tbody) return;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:1.5rem; color:var(--text-muted);">Carregando vendas...</td></tr>`;
+
+        const snap = await db.collection('pedidos').orderBy('createdAt', 'desc').limit(50).get();
+        tbody.innerHTML = '';
+        if (snap.empty) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:1.5rem; color:var(--text-muted);">Nenhuma venda registada.</td></tr>`;
+            return;
+        }
+
+        snap.forEach(doc => {
+            const s = doc.data();
+            const dStr = parseFirebaseDate(s.createdAt).toLocaleString('pt-AO');
+            const produtosTxt = Array.isArray(s.produtos) ? s.produtos.map(p => p.titulo || p).join(', ') : (s.produtoTitulo || 'Produto VIP');
+            const status = String(s.status || 'pendente').toLowerCase();
+            const isApproved = status === 'aprovado' || status === 'approved';
+
+            tbody.innerHTML += `
+                <tr>
+                    <td style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(dStr)}</td>
+                    <td><strong>${escapeHtml(s.userName || 'Cliente')}</strong><br><span style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(s.userEmail || '')}</span></td>
+                    <td>${escapeHtml(s.whatsapp || '-')}</td>
+                    <td>${escapeHtml(produtosTxt)}</td>
+                    <td><strong>${escapeHtml(s.metodo || 'BAI')}</strong><br><span style="color:var(--success); font-weight:700;">${Number(s.valor || s.total || 0).toLocaleString('pt-AO')} Kz</span></td>
+                    <td>${s.comprovativoUrl ? `<a href="${escapeHtml(s.comprovativoUrl)}" target="_blank" class="btn-action btn-secondary" style="padding:4px 10px; font-size:0.75rem;">Ver Comprovativo</a>` : '<span style="color:var(--text-muted);">OCR / Direto</span>'}</td>
+                    <td><span class="cat-badge" style="color:${isApproved ? 'var(--success)' : 'var(--warning)'};">${escapeHtml(status)}</span></td>
+                    <td style="text-align:right;">
+                        ${!isApproved ? `<button class="btn-action btn-success" style="padding:6px 12px; font-size:0.78rem;" onclick="approveSale('${doc.id}')"><i class="fa-solid fa-check"></i> Aprovar</button>` : '<span style="color:var(--success); font-size:0.8rem; font-weight:700;">Liberado</span>'}
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    async function approveSale(orderId) {
+        const orderRef = db.collection('pedidos').doc(orderId);
+        const orderDoc = await orderRef.get();
+        if (!orderDoc.exists) return;
+        const order = orderDoc.data();
+
+        await orderRef.update({ status: 'aprovado', approvedAt: firebase.firestore.FieldValue.serverTimestamp() });
+
+        const prodIds = Array.isArray(order.productIds) ? order.productIds : (order.productId ? [order.productId] : []);
+        if (order.userEmail && prodIds.length > 0) {
+            const uSnap = await db.collection('users').where('email', '==', order.userEmail).limit(1).get();
+            if (!uSnap.empty) {
+                await uSnap.docs[0].ref.set({
+                    unlockedProducts: firebase.firestore.FieldValue.arrayUnion(...prodIds.map(String))
+                }, { merge: true });
+            }
+        }
+        showToast('Venda aprovada e acesso liberado!', 'success');
+        loadPendingSales();
+        loadDashboardData();
+    }
+
+    // =========================================================
+    // CATÁLOGO DE PRODUTOS & MODAL
+    // =========================================================
+    async function loadProducts() {
+        if (!db) return;
+        const tbody = document.getElementById('products-table-body');
+        if (!tbody) return;
+        const snap = await db.collection('produtos').get();
+        cachedProducts = [];
+        tbody.innerHTML = '';
+
+        snap.forEach(doc => {
+            const p = { id: doc.id, ...doc.data() };
+            cachedProducts.push(p);
+            tbody.innerHTML += `
+                <tr>
+                    <td><img src="${escapeHtml(p.imagem || 'https://via.placeholder.com/45')}" style="width:45px; height:45px; object-fit:cover; border-radius:8px;"></td>
+                    <td><strong>${escapeHtml(p.titulo || '')}</strong><br><span style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(p.slug || doc.id)}</span></td>
+                    <td><span class="cat-badge">${escapeHtml(p.categoria || 'geral')}</span></td>
+                    <td>
+                        <div class="price-box">
+                            ${p.precoAntigo ? `<span class="price-old">${Number(p.precoAntigo).toLocaleString('pt-AO')} Kz</span>` : ''}
+                            <span class="price-new">${Number(p.precoAtual || 0).toLocaleString('pt-AO')} Kz</span>
+                        </div>
+                    </td>
+                    <td>${Number(p.vendas || 0)}</td>
+                    <td>${p.destaque ? '<i class="fa-solid fa-star" style="color:#FFD700;"></i>' : '-'}</td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        <button class="btn-action btn-secondary btn-icon-only" onclick="editProduct('${doc.id}')" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn-action btn-danger btn-icon-only" onclick="deleteProduct('${doc.id}')" title="Apagar"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function generateSlugPreview() {
+        const title = document.getElementById('p-titulo').value;
+        document.getElementById('p-slug').value = title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    }
+
+    function toggleCursosSection() {
+        const cat = document.getElementById('p-categoria').value;
+        document.getElementById('cursos-section').style.display = cat === 'cursos' ? 'block' : 'none';
+    }
+
+    function addModuloUI(mod = { nome: '', aulas: [] }) {
+        const list = document.getElementById('modulos-list');
+        const div = document.createElement('div');
+        div.className = 'modulo-block';
+        div.style.cssText = 'background:rgba(0,0,0,0.35); border:1px solid var(--border-color); border-radius:12px; padding:12px;';
+        div.innerHTML = `
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+                <input type="text" class="search-input mod-nome" placeholder="Nome do Módulo" value="${escapeHtml(mod.nome || '')}">
+                <button type="button" class="btn-action btn-secondary" onclick="addAulaToModulo(this)" style="white-space:nowrap; font-size:0.75rem;">+ Aula</button>
+                <button type="button" class="btn-action btn-danger btn-icon-only" onclick="this.closest('.modulo-block').remove()"><i class="fa-solid fa-trash"></i></button>
+            </div>
+            <div class="aulas-container" style="display:flex; flex-direction:column; gap:6px;"></div>
+        `;
+        list.appendChild(div);
+        const aulasBox = div.querySelector('.aulas-container');
+        (mod.aulas || []).forEach(a => appendAulaRow(aulasBox, a));
+    }
+
+    function addAulaToModulo(btn) {
+        appendAulaRow(btn.closest('.modulo-block').querySelector('.aulas-container'), {});
+    }
+
+    function appendAulaRow(container, aula) {
+        const row = document.createElement('div');
+        row.className = 'aula-row';
+        row.style.cssText = 'display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:6px;';
+        row.innerHTML = `
+            <input type="text" class="search-input aula-titulo" placeholder="Título da aula" value="${escapeHtml(aula.titulo || '')}">
+            <input type="text" class="search-input aula-url" placeholder="Link YouTube/Cloudinary" value="${escapeHtml(aula.videoUrl || aula.url || '')}">
+            <input type="text" class="search-input aula-mat" placeholder="Link material (opcional)" value="${escapeHtml(aula.materialUrl || '')}">
+            <button type="button" class="btn-action btn-danger btn-icon-only" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
+        `;
+        container.appendChild(row);
+    }
+
+    function getModulosData() {
+        const modulos = [];
+        document.querySelectorAll('#modulos-list .modulo-block').forEach(mEl => {
+            const nome = mEl.querySelector('.mod-nome').value.trim();
+            const aulas = [];
+            mEl.querySelectorAll('.aula-row').forEach(aEl => {
+                aulas.push({
+                    titulo: aEl.querySelector('.aula-titulo').value.trim(),
+                    videoUrl: aEl.querySelector('.aula-url').value.trim(),
+                    materialUrl: aEl.querySelector('.aula-mat').value.trim()
+                });
+            });
+            if (nome || aulas.length > 0) modulos.push({ nome, aulas });
+        });
+        return modulos;
+    }
+
+    function previewImageUrl() {
+        const url = document.getElementById('p-imagem-url').value.trim();
+        const box = document.getElementById('img-preview-container');
+        if (url) {
+            document.getElementById('img-preview').src = url;
+            box.style.display = 'flex';
+        } else {
+            box.style.display = 'none';
+        }
+    }
+
+    function previewImageFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            document.getElementById('p-imagem-url').value = e.target.result;
+            previewImageUrl();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function openProductModal() {
+        editingProductId = null;
+        document.getElementById('modal-title-text').innerText = 'Cadastrar Novo Produto';
+        ['p-titulo', 'p-linkCursoCompleto', 'p-product_id', 'p-slug', 'p-precoAntigo', 'p-precoAtual', 'p-linkCheckout', 'p-videoLink', 'p-linkMaterial', 'p-descricao', 'p-imagem-url'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        document.getElementById('p-vendas').value = 0;
+        document.getElementById('p-destaque').value = 'false';
+        document.getElementById('modulos-list').innerHTML = '';
+        document.getElementById('img-preview-container').style.display = 'none';
+        toggleCursosSection();
+        document.getElementById('product-modal').style.display = 'flex';
+    }
+
+    function closeProductModal() {
+        document.getElementById('product-modal').style.display = 'none';
+    }
+
+    async function editProduct(id) {
+        const doc = await db.collection('produtos').doc(id).get();
+        if (!doc.exists) return;
+        const p = doc.data();
+        openProductModal();
+        editingProductId = id;
+        document.getElementById('modal-title-text').innerText = 'Editar Produto';
+        document.getElementById('p-titulo').value = p.titulo || '';
+        document.getElementById('p-categoria').value = p.categoria || 'cursos';
+        document.getElementById('p-linkCursoCompleto').value = p.linkCursoCompleto || p.linkDownload || '';
+        document.getElementById('p-product_id').value = p.product_id || '';
+        document.getElementById('p-slug').value = p.slug || '';
+        document.getElementById('p-vendas').value = p.vendas || 0;
+        document.getElementById('p-precoAntigo').value = p.precoAntigo || '';
+        document.getElementById('p-precoAtual').value = p.precoAtual || '';
+        document.getElementById('p-linkCheckout').value = p.linkCheckout || '';
+        document.getElementById('p-videoLink').value = p.videoLink || '';
+        document.getElementById('p-linkMaterial').value = p.linkMaterial || '';
+        document.getElementById('p-destaque').value = String(Boolean(p.destaque));
+        document.getElementById('p-descricao').value = p.descricao || '';
+        document.getElementById('p-imagem-url').value = p.imagem || '';
+        previewImageUrl();
+        toggleCursosSection();
+        (p.modulos || []).forEach(m => addModuloUI(m));
+    }
+
+    async function saveProduct() {
+        const titulo = document.getElementById('p-titulo').value.trim();
+        if (!titulo) {
+            showToast('Informe o título do produto.', 'warning');
+            return;
+        }
+        const payload = {
+            titulo,
+            categoria: document.getElementById('p-categoria').value,
+            linkCursoCompleto: document.getElementById('p-linkCursoCompleto').value.trim(),
+            linkDownload: document.getElementById('p-linkCursoCompleto').value.trim(),
+            product_id: document.getElementById('p-product_id').value.trim(),
+            slug: document.getElementById('p-slug').value.trim(),
+            vendas: Number(document.getElementById('p-vendas').value || 0),
+            precoAntigo: Number(document.getElementById('p-precoAntigo').value || 0),
+            precoAtual: Number(document.getElementById('p-precoAtual').value || 0),
+            linkCheckout: document.getElementById('p-linkCheckout').value.trim(),
+            videoLink: document.getElementById('p-videoLink').value.trim(),
+            linkMaterial: document.getElementById('p-linkMaterial').value.trim(),
+            destaque: document.getElementById('p-destaque').value === 'true',
+            descricao: document.getElementById('p-descricao').value.trim(),
+            imagem: document.getElementById('p-imagem-url').value.trim(),
+            modulos: getModulosData(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
 
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
+        if (editingProductId) {
+            await db.collection('produtos').doc(editingProductId).set(payload, { merge: true });
+            showToast('Produto atualizado com sucesso!', 'success');
+        } else {
+            payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+            await db.collection('produtos').add(payload);
+            showToast('Produto cadastrado com sucesso!', 'success');
         }
-        const db = firebase.firestore();
-        const auth = firebase.auth();
-        const storage = firebase.storage();
+        closeProductModal();
+        loadProducts();
+    }
 
-        // Mapa de memória para prevenir que Base64 estrague o HTML
-        let pendingSalesMap = {};
+    async function deleteProduct(id) {
+        await db.collection('produtos').doc(id).delete();
+        showToast('Produto removido.', 'info');
+        loadProducts();
+    }
 
-        let editingProductId = null; 
-        let activeChatUserId = null;
-        let unsubscribeDashboard = null;
-        let unsubscribePendingSales = null;
-        let unsubscribeProducts = null;
-        let unsubscribeAccess = null;
-        let unsubscribeUsers = null;
-        let unsubscribeChatList = null;
-        let unsubscribeChatMessages = null;
+    // =========================================================
+    // CONCEDER / REVOGAR ACESSOS & USUÁRIOS
+    // =========================================================
+    async function loadAccessTable() {
+        if (!db) return;
+        const tbody = document.getElementById('access-table-body');
+        if (!tbody) return;
+        if (cachedProducts.length === 0) await loadProducts();
+        const uSnap = await db.collection('users').get();
+        cachedUsers = [];
+        tbody.innerHTML = '';
 
-        auth.onAuthStateChanged((user) => {
-            forceDismissPreloader();
-            if (!user) {
-                window.location.href = 'login.html';
-            } else {
-                const adminEmailDisplay = document.getElementById('adminEmailDisplay');
-                if (adminEmailDisplay) adminEmailDisplay.innerText = user.email || 'ADMINISTRADOR';
-                switchView('dashboard');
-            }
+        uSnap.forEach(doc => {
+            const u = { id: doc.id, ...doc.data() };
+            cachedUsers.push(u);
+            const unlocked = Array.isArray(u.unlockedProducts) ? u.unlockedProducts.map(String) : [];
+            if (unlocked.length === 0) return;
+
+            const prodNames = unlocked.map(pid => {
+                const found = cachedProducts.find(p => String(p.id) === pid || String(p.product_id) === pid);
+                return found ? found.titulo : pid;
+            }).join(', ');
+
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${escapeHtml(u.name || u.nome || 'Cliente')}</strong><br><span style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(u.email || '')}</span></td>
+                    <td style="font-size:0.82rem;">${escapeHtml(prodNames)}</td>
+                    <td>${escapeHtml(u.whatsapp || '-')}</td>
+                    <td><span class="cat-badge" style="color:var(--success);">Ativo (${unlocked.length})</span></td>
+                    <td style="text-align:right;">
+                        <button class="btn-action btn-secondary" style="padding:6px 12px; font-size:0.78rem;" onclick="openGrantAccessModal('${escapeHtml(u.email || '')}')">Editar Acessos</button>
+                    </td>
+                </tr>
+            `;
         });
+    }
 
-        function toggleSidebar(open) {
-            const sidebar = document.getElementById('sidebar');
-            if (!sidebar) return;
-            if (open === undefined) {
-                sidebar.classList.toggle('open');
-            } else if (open) {
-                sidebar.classList.add('open');
-            } else {
-                sidebar.classList.remove('open');
-            }
+    async function openGrantAccessModal(prefillEmail = '') {
+        if (cachedProducts.length === 0) await loadProducts();
+        if (cachedUsers.length === 0) {
+            const uSnap = await db.collection('users').get();
+            cachedUsers = uSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         }
 
-        function showToast(message, type = 'info', title = '') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            toast.className = `toast toast-${type}`;
-            const icons = { success: 'fa-circle-check', info: 'fa-circle-info', warning: 'fa-triangle-exclamation' };
-            const titles = { success: 'Sucesso', info: 'Informação', warning: 'Atenção' };
+        const datalist = document.getElementById('registered-emails-list');
+        datalist.innerHTML = cachedUsers.map(u => `<option value="${escapeHtml(u.email || '')}">`).join('');
 
-            toast.innerHTML = `
-                <i class="fa-solid ${icons[type] || 'fa-circle-info'} toast-icon"></i>
-                <div class="toast-content">
-                    <div class="toast-title">${title || titles[type] || 'Notificação'}</div>
-                    <div class="toast-msg">${escapeHtml(message)}</div>
-                </div>
-            `;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.classList.add('toast-out');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
+        const list = document.getElementById('grant-products-list');
+        list.innerHTML = cachedProducts.map(p => `
+            <label class="product-checkbox-item">
+                <input type="checkbox" class="grant-prod-cb" value="${escapeHtml(p.id)}">
+                <span>${escapeHtml(p.titulo || 'Produto')}</span>
+            </label>
+        `).join('');
+
+        document.getElementById('grant-email').value = prefillEmail;
+        if (prefillEmail) onGrantEmailChange();
+        document.getElementById('grant-access-modal').style.display = 'flex';
+    }
+
+    function closeGrantAccessModal() {
+        document.getElementById('grant-access-modal').style.display = 'none';
+    }
+
+    function onGrantEmailChange() {
+        const email = document.getElementById('grant-email').value.trim().toLowerCase();
+        const user = cachedUsers.find(u => String(u.email || '').toLowerCase() === email);
+        const unlocked = user && Array.isArray(user.unlockedProducts) ? user.unlockedProducts.map(String) : [];
+        document.querySelectorAll('.grant-prod-cb').forEach(cb => {
+            cb.checked = unlocked.includes(String(cb.value));
+        });
+    }
+
+    function toggleSelectAllGrantProducts() {
+        const cbs = Array.from(document.querySelectorAll('.grant-prod-cb'));
+        const allChecked = cbs.every(cb => cb.checked);
+        cbs.forEach(cb => cb.checked = !allChecked);
+    }
+
+    async function submitGrantAccess() {
+        const email = document.getElementById('grant-email').value.trim().toLowerCase();
+        if (!email) {
+            showToast('Informe o e-mail do cliente.', 'warning');
+            return;
         }
+        const selectedIds = Array.from(document.querySelectorAll('.grant-prod-cb:checked')).map(cb => cb.value);
+        const uSnap = await db.collection('users').where('email', '==', email).limit(1).get();
 
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
-
-        function escapeJsArg(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/\\/g, '\\\\')
-                .replace(/'/g, "\\'")
-                .replace(/"/g, '\\"')
-                .replace(/\n/g, '\\n')
-                .replace(/\r/g, '');
-        }
-
-        function parseFirebaseDate(dateVal) {
-            if (!dateVal) return new Date(0);
-            if (typeof dateVal.toDate === 'function') return dateVal.toDate();
-            if (dateVal && typeof dateVal === 'object' && dateVal.seconds !== undefined) return new Date(dateVal.seconds * 1000);
-            if (dateVal instanceof Date) return dateVal;
-            if (typeof dateVal === 'number') return new Date(dateVal);
-            if (typeof dateVal === 'string') {
-                const parsed = Date.parse(dateVal);
-                return isNaN(parsed) ? new Date(0) : new Date(parsed);
-            }
-            return new Date(0);
-        }
-
-        function switchView(tabId, menuElement) {
-            toggleSidebar(false);
-            if (menuElement) {
-                document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
-                menuElement.classList.add('active');
-            }
-
-            document.querySelectorAll('.panel-view').forEach(view => view.classList.remove('active'));
-            const targetView = document.getElementById(`view-${tabId}`);
-            if (targetView) targetView.classList.add('active');
-
-            if (tabId === 'dashboard') loadDashboardData('day');
-            if (tabId === 'pending-sales') loadPendingSales();
-            if (tabId === 'products') loadProducts();
-            if (tabId === 'access') loadAccessRequests();
-            if (tabId === 'chat') loadChatUsers();
-            if (tabId === 'users') loadUsers();
-            forceDismissPreloader();
-        }
-
-        function logoutAdmin() {
-            Swal.fire({
-                title: 'Terminar Sessão?',
-                text: 'Deseja sair do painel administrativo?',
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonColor: '#E50914',
-                cancelButtonColor: '#1F1F2C',
-                confirmButtonText: 'Sim, Sair',
-                cancelButtonText: 'Cancelar',
-                customClass: { popup: 'swal2-popup-dark', title: 'swal2-title-dark' }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    auth.signOut().then(() => {
-                        window.location.href = 'login.html';
-                    });
-                }
+        if (!uSnap.empty) {
+            await uSnap.docs[0].ref.set({ unlockedProducts: selectedIds }, { merge: true });
+        } else {
+            await db.collection('users').add({
+                email,
+                name: email.split('@')[0],
+                unlockedProducts: selectedIds,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
         }
+        showToast('Permissões atualizadas com sucesso!', 'success');
+        closeGrantAccessModal();
+        loadAccessTable();
+    }
 
-        function generateSlugPreview() {
-            const titulo = document.getElementById('p-titulo').value;
-            const slugInput = document.getElementById('p-slug');
-            slugInput.value = titulo.toLowerCase()
-                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                .replace(/[^a-z0-9]+/g, '-')
-                .replace(/(^-|-$)+/g, '');
-        }
+    async function loadUsers() {
+        if (!db) return;
+        const tbody = document.getElementById('users-table-body');
+        if (!tbody) return;
+        const snap = await db.collection('users').get();
+        cachedUsers = [];
+        tbody.innerHTML = '';
 
-        // Função otimizada que lê os dados do comprovativo em memória via ID da Transação
-        function viewReceiptByTxId(txId) {
-            const t = pendingSalesMap[txId];
-            if (!t) {
-                showToast('Transação não encontrada na memória.', 'warning');
-                return;
-            }
+        snap.forEach(doc => {
+            const u = { id: doc.id, ...doc.data() };
+            cachedUsers.push(u);
+            const count = Array.isArray(u.unlockedProducts) ? u.unlockedProducts.length : 0;
+            const dStr = u.createdAt ? parseFirebaseDate(u.createdAt).toLocaleDateString('pt-AO') : '-';
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${escapeHtml(u.name || u.nome || 'Utilizador')}</strong></td>
+                    <td>${escapeHtml(u.email || '')}</td>
+                    <td>${escapeHtml(u.whatsapp || '-')}</td>
+                    <td>${escapeHtml(u.country || u.pais || '-')}</td>
+                    <td><span class="cat-badge">${count} produto(s)</span></td>
+                    <td style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(dStr)}</td>
+                    <td style="text-align:right;">
+                        <button class="btn-action btn-success" style="padding:6px 12px; font-size:0.78rem;" onclick="openGrantAccessModal('${escapeHtml(u.email || '')}')">Acessos</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
 
-            const url = t.proofUrl || t.receiptFile || t.comprovativo || '';
-            const receiptDT = t.receiptDateTime || 'N/A';
-            const receiptRef = t.receiptRef || 'N/A';
-            const flaggedReason = t.flaggedReason || '';
-
-            if (!url) {
-                showToast('Nenhum comprovativo anexado a esta transação.', 'warning');
-                return;
-            }
-            
-            const isImage = typeof url === 'string' && (url.match(/\.(jpeg|jpg|gif|png|webp)($|\?)/i) || url.includes('firebasestorage') || url.startsWith('data:image/'));
-
-            let ocrInfoHtml = `
-                <div style="text-align:left; background:rgba(255,255,255,0.03); padding:12px; border-radius:10px; border:1px solid var(--border-color); margin-top:12px; font-size:0.82rem;">
-                    <div style="color:var(--text-muted); margin-bottom:4px;"><strong>Data/Hora OCR:</strong> ${escapeHtml(receiptDT || 'N/A')}</div>
-                    <div style="color:var(--text-muted); margin-bottom:4px;"><strong>Referência/Código:</strong> ${escapeHtml(receiptRef || 'N/A')}</div>
-                    ${flaggedReason ? `<div style="color:#FF4D4D; margin-top:6px; font-weight:700;"><i class="fa-solid fa-circle-exclamation"></i> Motivo do Alerta: ${escapeHtml(flaggedReason)}</div>` : ''}
+    // =========================================================
+    // SUPORTE CHAT & LOGOUT
+    // =========================================================
+    async function loadChatUsers() {
+        if (!db) return;
+        const list = document.getElementById('chat-users-list');
+        if (!list) return;
+        const snap = await db.collection('chats').get();
+        list.innerHTML = snap.empty ? '<p style="padding:1rem; color:var(--text-muted); font-size:0.85rem;">Nenhuma conversa ativa.</p>' : '';
+        snap.forEach(doc => {
+            const c = doc.data();
+            list.innerHTML += `
+                <div class="chat-user-item" onclick="openAdminChat('${doc.id}', '${escapeHtml(c.userName || c.userEmail || doc.id)}')">
+                    <i class="fa-solid fa-user-circle" style="font-size:1.5rem; color:var(--primary);"></i>
+                    <div>
+                        <div style="font-weight:700; font-size:0.88rem;">${escapeHtml(c.userName || c.userEmail || doc.id)}</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(c.lastMessage || 'Abrir conversa')}</div>
+                    </div>
                 </div>
             `;
+        });
+    }
 
-            if (isImage) {
-                Swal.fire({
-                    title: 'Comprovativo & Análise OCR',
-                    imageUrl: url,
-                    imageAlt: 'Comprovativo enviado pelo cliente',
-                    html: ocrInfoHtml,
-                    showCloseButton: true,
-                    showCancelButton: true,
-                    confirmButtonText: '<i class="fa-solid fa-check"></i> Aprovar Venda Agora',
-                    cancelButtonText: 'Fechar',
-                    confirmButtonColor: '#10B981',
-                    cancelButtonColor: '#12121a',
-                    customClass: { popup: 'swal2-popup-dark', title: 'swal2-title-dark' }
-                }).then((res) => {
-                    if (res.isConfirmed && txId) {
-                        approveCheckoutSale(txId);
-                    }
-                });
-            } else {
-                Swal.fire({
-                    title: 'Comprovativo / Referência',
-                    html: `
-                        <div style="text-align:center; padding:15px; background:rgba(255,255,255,0.03); border-radius:12px; border:1px solid var(--border-color); margin-top:10px;">
-                            <span style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:6px;">DOCUMENTO / REFERÊNCIA:</span>
-                            <strong style="font-size:0.95rem; color:var(--info); font-family:monospace; word-break:break-all;">${escapeHtml(url)}</strong>
-                        </div>
-                        ${ocrInfoHtml}
-                    `,
-                    icon: 'info',
-                    showCancelButton: true,
-                    confirmButtonText: '<i class="fa-solid fa-check"></i> Aprovar Venda Agora',
-                    cancelButtonText: 'Fechar',
-                    confirmButtonColor: '#10B981',
-                    cancelButtonColor: '#12121a',
-                    customClass: { popup: 'swal2-popup-dark', title: 'swal2-title-dark' }
-                }).then((res) => {
-                    if (res.isConfirmed && txId) {
-                        approveCheckoutSale(txId);
-                    }
-                });
-            }
-        }
-
-        function toggleCursosSection() {
-            const cat = document.getElementById('p-categoria').value.toLowerCase();
-            const cursosContainer = document.getElementById('cursos-section');
-            const subcatContainer = document.getElementById('subcat-container');
-            const selectSubcat = document.getElementById('p-tipoPlugin');
-
-            if (cat === 'cursos') {
-                if (cursosContainer) cursosContainer.style.display = 'block';
-                if (document.querySelectorAll('.modulo-card').length === 0 && typeof addModuloUI === 'function') {
-                    addModuloUI();
-                }
-            } else {
-                if (cursosContainer) cursosContainer.style.display = 'none';
-            }
-
-            if (cat === 'plugins') {
-                if (subcatContainer) subcatContainer.style.display = 'block';
-                selectSubcat.innerHTML = `
-                    <option value="">-- Selecione a Subcategoria do Plugin --</option>
-                    <option value="mix_master">Mix & Master (VST)</option>
-                    <option value="instrumentos">Instrumentos (VSTi)</option>
-                    <option value="kontakt">Livrarias Kontakt</option>
-                    <option value="daw">DAWs</option>
-                    <option value="mac">Plugins & DAW para Mac</option>
+    function openAdminChat(chatId, label) {
+        activeChatUserId = chatId;
+        document.getElementById('chat-header').innerText = `Conversa com: ${label}`;
+        db.collection('chats').doc(chatId).collection('messages').orderBy('createdAt', 'asc').onSnapshot(snap => {
+            const box = document.getElementById('chat-messages');
+            box.innerHTML = '';
+            snap.forEach(doc => {
+                const m = doc.data();
+                const isAdmin = m.sender === 'admin';
+                box.innerHTML += `
+                    <div style="align-self:${isAdmin ? 'flex-end' : 'flex-start'}; background:${isAdmin ? 'var(--primary)' : 'rgba(255,255,255,0.08)'}; padding:10px 14px; border-radius:12px; max-width:75%; font-size:0.85rem;">
+                        ${escapeHtml(m.text || m.message || '')}
+                    </div>
                 `;
-            } else if (cat === 'drumkits' || cat === 'drumkitsdosartistas') {
-                if (subcatContainer) subcatContainer.style.display = 'block';
-                selectSubcat.innerHTML = `
-                    <option value="">-- Selecione o Tipo de Drum Kit --</option>
-                    <option value="com_aulas">Drum Kit com Aulas</option>
-                    <option value="sem_aulas">Drum Kit sem Aulas</option>
-                `;
-            } else if (cat === 'flp') {
-                if (subcatContainer) subcatContainer.style.display = 'block';
-                selectSubcat.innerHTML = `
-                    <option value="">-- Selecione o Tipo de Projecto FLP --</option>
-                    <option value="melodia">Projecto de Melodia</option>
-                    <option value="mix_master">Projecto de Mix e Master</option>
-                    <option value="afrobeat">Projecto de Beat: Afrobeat</option>
-                    <option value="ghetto_zouk">Projecto de Beat: Ghetto Zouk</option>
-                    <option value="afro_house">Projecto de Beat: Afro House</option>
-                    <option value="semba">Projecto de Beat: Semba</option>
-                    <option value="amapiano">Projecto de Beat: Amapiano</option>
-                    <option value="kuduro">Projecto de Beat: Kuduro</option>
-                    <option value="trap">Projecto de Beat: Dark / Melodic Trap</option>
-                    <option value="drill">Projecto de Beat: Drill / R&B</option>
-                `;
-            } else {
-                if (subcatContainer) subcatContainer.style.display = 'none';
-                if (selectSubcat) selectSubcat.value = '';
-            }
-        }
-
-        function addModuloUI(nomeModulo = '', linkModulo = '', aulas = []) {
-            const list = document.getElementById('modulos-list');
-            const moduloId = 'mod_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-            
-            const card = document.createElement('div');
-            card.className = 'modulo-card';
-            card.setAttribute('data-id', moduloId);
-            card.style.cssText = 'background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 0.8rem;';
-
-            card.innerHTML = `
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-                    <input type="text" class="search-input modulo-titulo" placeholder="Nome do Módulo (ex: Módulo 1 - Fundamentos)" value="${escapeHtml(nomeModulo)}" style="font-weight: 700;">
-                    <button type="button" class="btn-action btn-danger btn-icon-only" onclick="this.closest('.modulo-card').remove()" title="Remover Módulo"><i class="fa-solid fa-trash"></i></button>
-                </div>
-
-                <div>
-                    <input type="text" class="search-input modulo-download-link" placeholder="Link de Download do Módulo Completo (opcional)" value="${escapeHtml(linkModulo)}" style="font-size:0.82rem; border-color: rgba(16, 185, 129, 0.3);">
-                </div>
-                
-                <div class="aulas-list" style="display: flex; flex-direction: column; gap: 0.8rem; padding-left: 0.5rem; border-left: 2px solid rgba(229,9,20,0.4);"></div>
-
-                <div style="display: flex; justify-content: flex-start; margin-top: 4px;">
-                    <button type="button" class="btn-action btn-secondary" onclick="addAulaUI('${moduloId}')" style="font-size:0.75rem; padding: 6px 12px;">
-                        <i class="fa-solid fa-plus-circle" style="color:var(--success);"></i> Adicionar Aula
-                    </button>
-                </div>
-            `;
-
-            list.appendChild(card);
-
-            if (aulas && aulas.length > 0) {
-                aulas.forEach(a => addAulaUI(moduloId, a.titulo || a.nome || '', a.youtubeUrl || a.url || a.videoUrl || '', a.downloadUrl || a.linkAula || a.materialUrl || ''));
-            } else {
-                addAulaUI(moduloId);
-            }
-        }
-
-        function addAulaUI(moduloId, tituloAula = '', urlAula = '', downloadAula = '') {
-            const moduloCard = document.querySelector(`.modulo-card[data-id="${moduloId}"]`);
-            if (!moduloCard) return;
-
-            const aulasList = moduloCard.querySelector('.aulas-list');
-            const aulaRow = document.createElement('div');
-            aulaRow.className = 'aula-row';
-            aulaRow.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; align-items: center; background: rgba(255,255,255,0.01); padding: 6px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.03);';
-
-            aulaRow.innerHTML = `
-                <input type="text" class="search-input aula-titulo" placeholder="Nome da Aula" value="${escapeHtml(tituloAula)}" style="font-size:0.82rem; padding: 8px 12px;">
-                <input type="text" class="search-input aula-url" placeholder="Link do Vídeo (YouTube / Drive)" value="${escapeHtml(urlAula)}" style="font-size:0.82rem; padding: 8px 12px;">
-                <input type="text" class="search-input aula-download" placeholder="Link de Download da Aula (opcional)" value="${escapeHtml(downloadAula)}" style="font-size:0.82rem; padding: 8px 12px; border-color: rgba(59, 130, 246, 0.3);">
-                <button type="button" class="btn-action btn-danger btn-icon-only" onclick="this.closest('.aula-row').remove()" title="Remover Aula" style="width:32px; height:32px;"><i class="fa-solid fa-xmark"></i></button>
-            `;
-
-            aulasList.appendChild(aulaRow);
-        }
-
-        function getModulosData() {
-            const modulos = [];
-            const moduloCards = document.querySelectorAll('.modulo-card');
-
-            moduloCards.forEach(card => {
-                const tituloInput = card.querySelector('.modulo-titulo');
-                const linkModuloInput = card.querySelector('.modulo-download-link');
-                const titulo = tituloInput ? tituloInput.value.trim() : '';
-                const linkModulo = linkModuloInput ? linkModuloInput.value.trim() : '';
-
-                const aulaRows = card.querySelectorAll('.aula-row');
-                const aulas = [];
-
-                aulaRows.forEach(row => {
-                    const aulaTituloInput = row.querySelector('.aula-titulo');
-                    const aulaUrlInput = row.querySelector('.aula-url');
-                    const aulaDownloadInput = row.querySelector('.aula-download');
-
-                    const aulaTitulo = aulaTituloInput ? aulaTituloInput.value.trim() : '';
-                    const aulaUrl = aulaUrlInput ? aulaUrlInput.value.trim() : '';
-                    const aulaDownload = aulaDownloadInput ? aulaDownloadInput.value.trim() : '';
-
-                    if (aulaTitulo || aulaUrl || aulaDownload) {
-                        aulas.push({
-                            titulo: aulaTitulo,
-                            videoUrl: aulaUrl,
-                            youtubeUrl: aulaUrl,
-                            url: aulaUrl,
-                            materialUrl: aulaDownload,
-                            downloadUrl: aulaDownload
-                        });
-                    }
-                });
-
-                if (titulo || aulas.length > 0 || linkModulo) {
-                    modulos.push({
-                        nome: titulo,
-                        linkModulo: linkModulo,
-                        aulas: aulas
-                    });
-                }
             });
+            box.scrollTop = box.scrollHeight;
+        });
+    }
 
-            return modulos;
-        }
+    async function sendAdminMessage() {
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text || !activeChatUserId || !db) return;
+        input.value = '';
+        await db.collection('chats').doc(activeChatUserId).collection('messages').add({
+            sender: 'admin',
+            text,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await db.collection('chats').doc(activeChatUserId).set({ lastMessage: text, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+    }
 
-        function previewImageUrl() {
-            const url = document.getElementById('p-imagem-url').value.trim();
-            const container = document.getElementById('img-preview-container');
-            const img = document.getElementById('img-preview');
-            
-            if (url) {
-                img.src = url;
-                container.style.display = 'flex';
-                document.getElementById('p-imagem-file').value = '';
-            } else if (!document.getElementById('p-imagem-file').files.length) {
-                container.style.display = 'none';
+    function logoutAdmin() {
+        if (auth) auth.signOut().finally(() => { window.location.href = 'login.html'; });
+        else window.location.href = 'login.html';
+    }
+
+    // =========================================================
+    // INICIALIZAÇÃO RÁPIDA AO CARREGAR O DOM
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        // Garante que o ecrã de carregamento desaparece no máximo em 800ms
+        setTimeout(hidePreloader, 800);
+
+        try {
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
             }
-        }
+            db = firebase.firestore();
+            auth = firebase.auth();
+            storage = firebase.storage();
 
-        function previewImageFile(event) {
-            const file = event.target.files[0];
-            const container = document.getElementById('img-preview-container');
-            const img = document.getElementById('img-preview');
+            // Cache offline para abrir os painéis instantaneamente nas próximas visitas
+            db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
-            if (file) {
-                img.src = URL.createObjectURL(file);
-                container.style.display = 'flex';
-                document.getElementById('p-imagem-url').value = '';
-            } else {
-                previewImageUrl();
-            }
-        }
-
-        function openProductModal() { 
-            resetProductModal();
-            document.getElementById('modal-title-text').innerText = 'Cadastrar Novo Produto';
-            document.getElementById('product-modal').style.display = 'flex'; 
-        }
-
-        function closeProductModal() { 
-            document.getElementById('product-modal').style.display = 'none'; 
-            resetProductModal();
-        }
-
-        function resetProductModal() {
-            editingProductId = null;
-            document.getElementById('modal-title-text').innerText = 'Cadastrar Novo Produto';
-            document.getElementById('p-product_id').value = ''; 
-            document.getElementById('p-titulo').value = '';
-            document.getElementById('p-categoria').value = 'cursos';
-            if (document.getElementById('p-tipoPlugin')) document.getElementById('p-tipoPlugin').value = '';
-            document.getElementById('p-slug').value = '';
-            document.getElementById('p-vendas').value = '0';
-            document.getElementById('p-precoAntigo').value = '';
-            document.getElementById('p-precoAtual').value = '';
-            document.getElementById('p-linkCursoCompleto').value = '';
-            document.getElementById('p-linkCheckout').value = '';
-            document.getElementById('p-videoLink').value = '';
-            document.getElementById('p-linkMaterial').value = '';
-            document.getElementById('p-destaque').value = 'false';
-            document.getElementById('p-descricao').value = '';
-            document.getElementById('p-imagem-url').value = '';
-            document.getElementById('p-imagem-file').value = '';
-            document.getElementById('img-preview-container').style.display = 'none';
-            document.getElementById('modulos-list').innerHTML = '';
-            toggleCursosSection();
-        }
-
-        async function editProduct(docId) {
-            try {
-                if (!docId) return;
-                const doc = await db.collection('produtos').doc(docId).get();
-                if (!doc.exists) {
-                    showToast('Produto não encontrado no banco de dados.', 'warning');
-                    return;
+            auth.onAuthStateChanged(user => {
+                if (user && document.getElementById('adminEmailDisplay')) {
+                    document.getElementById('adminEmailDisplay').innerText = user.email || 'ADMINISTRADOR';
                 }
-
-                const p = doc.data();
-                editingProductId = docId;
-
-                document.getElementById('modal-title-text').innerText = 'Editar Produto';
-
-                document.getElementById('p-product_id').value = p.product_id || p.productId || p.uuid || docId || '';
-                document.getElementById('p-titulo').value = p.titulo || p.title || p.nome || '';
-                
-                const catSelect = document.getElementById('p-categoria');
-                const catVal = (p.categoria || p.category || 'beats').toLowerCase();
-                
-                let optionExists = Array.from(catSelect.options).some(opt => opt.value === catVal);
-                if (!optionExists && catVal) {
-                    const newOpt = document.createElement('option');
-                    newOpt.value = catVal;
-                    newOpt.innerText = catVal;
-                    catSelect.appendChild(newOpt);
-                }
-                catSelect.value = catVal || 'cursos';
-
-                toggleCursosSection();
-
-                if (document.getElementById('p-tipoPlugin')) {
-                    document.getElementById('p-tipoPlugin').value = p.tipoPlugin || p.subcategoria || '';
-                }
-
-                document.getElementById('p-slug').value = p.slug || '';
-                document.getElementById('p-vendas').value = p.vendas ?? p.sales ?? 0;
-                document.getElementById('p-precoAntigo').value = p.precoAntigo ?? p.oldPrice ?? '';
-                document.getElementById('p-precoAtual').value = p.precoAtual ?? p.price ?? p.preco ?? '';
-                document.getElementById('p-linkCursoCompleto').value = p.linkCursoCompleto || p.linkDownload || p.link_download || '';
-                document.getElementById('p-linkCheckout').value = p.linkCheckout || '';
-                document.getElementById('p-videoLink').value = p.videoLink || p.video || '';
-                document.getElementById('p-linkMaterial').value = p.linkMaterial || p.link_material || '';
-                document.getElementById('p-destaque').value = String(p.destaque === true || p.featured === true);
-                document.getElementById('p-descricao').value = p.descricao || p.description || '';
-                
-                const imgVal = p.imagem || p.imageUrl || p.capa || '';
-                document.getElementById('p-imagem-url').value = imgVal;
-
-                if (imgVal) {
-                    document.getElementById('img-preview').src = imgVal;
-                    document.getElementById('img-preview-container').style.display = 'flex';
-                } else {
-                    document.getElementById('img-preview-container').style.display = 'none';
-                }
-
-                document.getElementById('modulos-list').innerHTML = '';
-                if ((p.categoria === 'cursos' || p.category === 'cursos') && Array.isArray(p.modulos) && p.modulos.length > 0) {
-                    p.modulos.forEach(mod => {
-                        addModuloUI(mod.nome || mod.title || '', mod.linkModulo || '', mod.aulas || []);
-                    });
-                } else if (p.categoria === 'cursos' || p.category === 'cursos') {
-                    addModuloUI();
-                }
-
-                document.getElementById('product-modal').style.display = 'flex';
-            } catch (err) {
-                console.error("Erro ao abrir edição:", err);
-                showToast("Erro ao carregar produto para edição: " + err.message, "warning");
-            }
+                loadDashboardData();
+                hidePreloader();
+            });
+        } catch (e) {
+            console.error('Erro ao iniciar Firebase:', e);
+            hidePreloader();
         }
+    });
+</script>
 
-        async function saveProduct() {
-            const customProductId = document.getElementById('p-product_id').value.trim();
+<script>
+        // 1. DISPARO AUTOMÁTICO DE NOTIFICAÇÃO AO CADASTRAR OU ATUALIZAR LINKS DE PRODUTOS
+        const _originalSaveProduct = saveProduct;
+        saveProduct = async function() {
+            const isEditing = Boolean(editingProductId);
+            const targetEditId = editingProductId;
             const titulo = document.getElementById('p-titulo').value.trim();
-            const categoria = document.getElementById('p-categoria').value.trim();
-            const tipoPlugin = document.getElementById('p-tipoPlugin') ? document.getElementById('p-tipoPlugin').value.trim() : '';
-            const slug = document.getElementById('p-slug').value.trim();
-            const vendas = Number(document.getElementById('p-vendas').value || 0);
-            const precoAntigo = Number(document.getElementById('p-precoAntigo').value || 0);
-            const precoAtual = Number(document.getElementById('p-precoAtual').value || 0);
-            const linkCursoCompleto = document.getElementById('p-linkCursoCompleto').value.trim();
-            const linkCheckout = document.getElementById('p-linkCheckout').value.trim();
-            const videoLink = document.getElementById('p-videoLink').value.trim();
-            const linkMaterial = document.getElementById('p-linkMaterial').value.trim();
-            const destaque = document.getElementById('p-destaque').value === 'true';
-            const descricao = document.getElementById('p-descricao').value.trim();
-            
-            const imageUrlInput = document.getElementById('p-imagem-url').value.trim();
-            const imageFileInput = document.getElementById('p-imagem-file').files[0];
+            const newMainLink = document.getElementById('p-linkCursoCompleto').value.trim();
+            const newModulosJson = JSON.stringify(getModulosData());
 
-            if (!titulo) {
-                showToast('Preencha o título do produto.', 'warning');
-                return;
+            let oldMainLink = '';
+            let oldModulosJson = '[]';
+
+            if (isEditing && targetEditId) {
+                try {
+                    const prevDoc = await db.collection('produtos').doc(targetEditId).get();
+                    if (prevDoc.exists) {
+                        const prevData = prevDoc.data();
+                        oldMainLink = (prevData.linkCursoCompleto || prevData.linkDownload || '').trim();
+                        oldModulosJson = JSON.stringify(prevData.modulos || []);
+                    }
+                } catch (e) {}
             }
 
-            const modulosData = (categoria === 'cursos') ? getModulosData() : [];
-
-            const btnSave = document.getElementById('btn-save-product');
-            btnSave.disabled = true;
-            btnSave.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+            await _originalSaveProduct();
 
             try {
-                let finalImageUrl = imageUrlInput;
-
-                if (imageFileInput) {
-                    btnSave.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processando Imagem...';
-                    
-                    try {
-                        const uploadPromise = (async () => {
-                            const cleanName = imageFileInput.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-                            const fileRef = storage.ref(`products/${Date.now()}_${cleanName}`);
-                            const uploadTask = await fileRef.put(imageFileInput);
-                            return await uploadTask.ref.getDownloadURL();
-                        })();
-
-                        const timeoutPromise = new Promise((_, reject) => 
-                            setTimeout(() => reject(new Error("Storage Timeout")), 3000)
-                        );
-
-                        finalImageUrl = await Promise.race([uploadPromise, timeoutPromise]);
-                    } catch (uploadErr) {
-                        console.warn("A comprimir imagem para gravação direta...", uploadErr);
-                        finalImageUrl = await compressImageToBase64(imageFileInput, 800, 0.7);
-                    }
-                }
-
-                let finalProductId = customProductId;
-
-                const productData = {
-                    product_id: finalProductId,
-                    productId: finalProductId,
-                    uuid: finalProductId,
-                    slug: slug || titulo.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-                    titulo: titulo,
-                    categoria: categoria || "beats",
-                    tipoPlugin: tipoPlugin,
-                    subcategoria: tipoPlugin,
-                    descricao: descricao,
-                    imagem: finalImageUrl || "",
-                    precoAntigo: precoAntigo,
-                    precoAtual: precoAtual,
-                    vendas: vendas,
-                    linkCursoCompleto: linkCursoCompleto,
-                    linkDownload: linkCursoCompleto,
-                    link_download: linkCursoCompleto,
-                    linkCheckout: linkCheckout,
-                    videoLink: videoLink,
-                    video: videoLink,
-                    linkMaterial: linkMaterial,
-                    link_material: linkMaterial,
-                    destaque: destaque,
-                    modulos: modulosData,
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                };
-
-                if (editingProductId) {
-                    if (!finalProductId) productData.product_id = editingProductId;
-                    await db.collection('produtos').doc(editingProductId).set(productData, { merge: true });
-                    showToast('Produto atualizado com sucesso!', 'success');
-                } else {
-                    const newDocRef = db.collection('produtos').doc();
-                    if (!finalProductId) {
-                        productData.product_id = newDocRef.id;
-                        productData.productId = newDocRef.id;
-                        productData.uuid = newDocRef.id;
-                    }
-                    productData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-                    await newDocRef.set(productData);
-                    showToast('Produto cadastrado com sucesso!', 'success');
-                }
-
-                closeProductModal();
-            } catch (err) {
-                console.error("Erro ao salvar produto:", err);
-                showToast('Erro ao salvar: ' + err.message, 'warning');
-            } finally {
-                btnSave.disabled = false;
-                btnSave.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Salvar no Banco de Dados';
-            }
-        }
-
-        function compressImageToBase64(file, maxWidth = 800, quality = 0.7) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = (event) => {
-                    const img = new Image();
-                    img.src = event.target.result;
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        let width = img.width;
-                        let height = img.height;
-
-                        if (width > maxWidth) {
-                            height = Math.round((height * maxWidth) / width);
-                            width = maxWidth;
-                        }
-
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    };
-                    img.onerror = (err) => reject(err);
-                };
-                reader.onerror = (err) => reject(err);
-            });
-        }
-
-        function filterBilling(period, btn) {
-            document.querySelectorAll('#view-dashboard button').forEach(b => b.className = "btn-action btn-secondary");
-            if (btn) btn.className = "btn-action btn-primary";
-            loadDashboardData(period);
-        }
-
-        function loadDashboardData(period = 'day') {
-            if (unsubscribeDashboard) unsubscribeDashboard();
-
-            const now = new Date();
-            let startDate = new Date();
-            if (period === 'day') startDate.setHours(0,0,0,0);
-            else if (period === 'week') startDate.setDate(now.getDate() - 7);
-            else if (period === 'month') startDate.setMonth(now.getMonth() - 1);
-            else if (period === 'semester') startDate.setMonth(now.getMonth() - 6);
-            else if (period === 'year') startDate.setFullYear(now.getFullYear() - 1);
-
-            unsubscribeDashboard = db.collection('transactions')
-                .onSnapshot(snapshot => {
-                    let totalRevenue = 0;
-                    let pendingCount = 0;
-
-                    snapshot.forEach(doc => {
-                        const data = doc.data();
-                        const status = (data.status || '').toLowerCase();
-                        const isApproved = ['completed', 'approved', 'concluido', 'pago', 'aprovado'].includes(status);
-                        const isPending = ['pending', 'pendente', 'aguardando', 'pending_review'].includes(status);
-
-                        if (isPending) pendingCount++;
-
-                        if (isApproved) {
-                            const txDate = parseFirebaseDate(data.createdAt);
-                            if (txDate >= startDate) {
-                                const amount = Number(data.amountKz || data.amount || data.numericTotalKz || data.price || data.preco || 0);
-                                totalRevenue += amount;
-                            }
-                        }
+                if (!isEditing && titulo) {
+                    // Notifica todos os clientes que um novo produto foi cadastrado
+                    await db.collection('notifications').add({
+                        type: 'new_product',
+                        title: 'Novo Produto Cadastrado!',
+                        message: `O produto "${titulo}" acabou de ser adicionado ao catálogo VIP. Confira agora!`,
+                        targetAudience: 'all',
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
                     });
-
-                    document.getElementById('kpi-revenue').innerText = totalRevenue.toLocaleString('pt-AO') + ' Kz';
-                    document.getElementById('kpi-sales-pending').innerText = pendingCount;
-
-                    const badge = document.getElementById('sidebar-pending-badge');
-                    if (badge) {
-                        badge.innerText = pendingCount;
-                        badge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
-                    }
-                }, err => console.error("Erro ao carregar relatório:", err));
-
-            db.collection('produtos').get().then(pSnap => {
-                document.getElementById('kpi-products-total').innerText = pSnap.size;
-            }).catch(() => {});
-
-            Promise.all([
-                db.collection('users').get(),
-                db.collection('user_access').get(),
-                db.collection('transactions').get()
-            ]).then(([usersSnap, accessSnap, txSnap]) => {
-                const uniqueEmails = new Set();
-                usersSnap.forEach(doc => { const e = doc.data().email || doc.data().userEmail; if (e) uniqueEmails.add(e.toLowerCase().trim()); });
-                accessSnap.forEach(doc => { const e = doc.data().userEmail || doc.data().email; if (e) uniqueEmails.add(e.toLowerCase().trim()); });
-                txSnap.forEach(doc => { const e = doc.data().userEmail || doc.data().email; if (e && e !== 'N/A') uniqueEmails.add(e.toLowerCase().trim()); });
-                document.getElementById('kpi-users').innerText = uniqueEmails.size;
-            }).catch(() => document.getElementById('kpi-users').innerText = '0');
-        }
-
-        // CARREGAMENTO OTIMIZADO DE VENDAS PENDENTES COM MAPA DE MEMÓRIA
-        function loadPendingSales() {
-            const tbody = document.getElementById('pending-sales-table-body');
-            if (!tbody) return;
-            if (unsubscribePendingSales) unsubscribePendingSales();
-
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:2rem;"><i class="fa-solid fa-spinner fa-spin"></i> Buscando pedidos no banco...</td></tr>`;
-
-            unsubscribePendingSales = db.collection('transactions')
-                .orderBy('createdAt', 'desc')
-                .limit(100)
-                .onSnapshot(snapshot => {
-                    tbody.innerHTML = '';
-                    pendingSalesMap = {}; // Limpa e atualiza cache em memória
-
-                    if (snapshot.empty) {
-                        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:2rem;">Nenhum pedido de checkout registrado.</td></tr>`;
-                        return;
-                    }
-
-                    const docsList = [];
-                    let pendingCounter = 0;
-
-                    snapshot.forEach(doc => {
-                        const d = doc.data();
-                        const itemData = { id: doc.id, ...d };
-                        docsList.push(itemData);
-                        pendingSalesMap[doc.id] = itemData; // Salva em memória para o modal abrir rápido
-
-                        const st = (d.status || 'pending').toLowerCase();
-                        if (st === 'pending' || st === 'pendente' || st === 'pending_review') {
-                            pendingCounter++;
-                        }
-                    });
-
-                    const badge = document.getElementById('sidebar-pending-badge');
-                    if (badge) {
-                        badge.innerText = pendingCounter;
-                        badge.style.display = pendingCounter > 0 ? 'inline-block' : 'none';
-                    }
-
-                    docsList.forEach(t => {
-                        const txId = t.id;
-                        const email = (t.userEmail || t.customerEmail || t.email || 'N/A').toLowerCase().trim();
-                        const phone = t.customerWhatsApp || t.whatsapp || 'N/A';
-                        const productTitle = t.productTitle || t.titulo || 'Produto VIP';
-
-                        const amount = t.amountKz || t.amount || t.numericTotalKz || t.preco || 0;
-                        const method = t.method || t.paymentMethod || 'Transferência';
-                        const status = (t.status || 'pending').toLowerCase();
-                        const proof = t.proofUrl || t.receiptFile || t.comprovativo || '';
-
-                        const dateFormatted = t.createdAt ? parseFirebaseDate(t.createdAt).toLocaleString('pt-AO') : 'Recente';
-                        const isPending = (status === 'pending' || status === 'pendente' || status === 'aguardando');
-                        const isPendingReview = (status === 'pending_review');
-                        const isRejected = (status === 'rejected' || status === 'recusado' || status === 'cancelado');
-
-                        let statusBadge = '';
-                        if (isPendingReview) {
-                            statusBadge = `<span style="background:rgba(239, 68, 68, 0.2); color:#FF5555; border:1px solid rgba(239, 68, 68, 0.4); padding:4px 10px; border-radius:6px; font-weight:800; font-size:0.75rem;"><i class="fa-solid fa-triangle-exclamation"></i> Análise Manual</span>`;
-                        } else if (isPending) {
-                            statusBadge = `<span style="background:rgba(245,158,11,0.15); color:var(--warning); padding:4px 10px; border-radius:6px; font-weight:700; font-size:0.75rem;"><i class="fa-solid fa-clock"></i> Pendente</span>`;
-                        } else if (isRejected) {
-                            statusBadge = `<span style="background:rgba(229,9,20,0.15); color:var(--primary); padding:4px 10px; border-radius:6px; font-weight:700; font-size:0.75rem;">Recusado</span>`;
-                        } else {
-                            statusBadge = `<span style="background:rgba(16,185,129,0.15); color:var(--success); padding:4px 10px; border-radius:6px; font-weight:700; font-size:0.75rem;"><i class="fa-solid fa-check"></i> Aprovado</span>`;
-                        }
-
-                        const safeTxId = escapeJsArg(txId);
-
-                        let proofDisplay = '';
-                        if (proof) {
-                            proofDisplay = `
-                                <button class="btn-action btn-secondary" style="padding: 5px 12px; font-size:0.75rem;" onclick="viewReceiptByTxId('${safeTxId}')">
-                                    <i class="fa-solid fa-image" style="color:var(--info);"></i> Comprovativo & OCR
-                                </button>
-                            `;
-                        } else {
-                            proofDisplay = `<span style="color:var(--text-muted); font-size:0.8rem;">Sem anexo</span>`;
-                        }
-
-                        tbody.innerHTML += `
-                            <tr style="${isPendingReview ? 'background: rgba(229, 9, 20, 0.05);' : isPending ? 'background: rgba(245, 158, 11, 0.03);' : ''}">
-                                <td style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(dateFormatted)}</td>
-                                <td>
-                                    <strong style="color:#FFF;">${escapeHtml(t.customerName || t.userName || 'Cliente VIP')}</strong><br>
-                                    <span style="font-size:0.75rem; color:var(--primary);"><i class="fa-regular fa-envelope"></i> ${escapeHtml(email)}</span>
-                                </td>
-                                <td>
-                                    <span style="font-size:0.82rem; color:var(--success); font-weight:600;"><i class="fa-brands fa-whatsapp"></i> ${escapeHtml(phone)}</span>
-                                </td>
-                                <td><strong>${escapeHtml(productTitle)}</strong></td>
-                                <td>
-                                    <span style="color:var(--success); font-weight:800; display:block;">${Number(amount).toLocaleString('pt-AO')} Kz</span>
-                                    <span style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(method)}</span>
-                                </td>
-                                <td>${proofDisplay}</td>
-                                <td>${statusBadge}</td>
-                                <td style="text-align:right;">
-                                    <div style="display:inline-flex; gap:6px; justify-content:flex-end;">
-                                        ${(isPending || isPendingReview) ? `
-                                            <button class="btn-action btn-success" style="padding:6px 14px; font-size:0.78rem;" onclick="approveCheckoutSale('${safeTxId}')" title="Aprovar Venda e Liberar Todos os Produtos na Área VIP">
-                                                <i class="fa-solid fa-check"></i> Aprovar
-                                            </button>
-                                            <button class="btn-action btn-danger" style="padding:6px 10px; font-size:0.78rem;" onclick="rejectCheckoutSale('${safeTxId}')" title="Recusar Venda">
-                                                <i class="fa-solid fa-xmark"></i> Recusar
-                                            </button>
-                                        ` : `
-                                            <button class="btn-action btn-secondary" style="padding:6px 14px; font-size:0.78rem; opacity:0.75;" disabled>
-                                                <i class="fa-solid fa-user-check" style="color:var(--success);"></i> Processado
-                                            </button>
-                                        `}
-                                    </div>
-                                </td>
-                            </tr>
-                        `;
-                    });
-                }, err => {
-                    console.error("Erro ao carregar vendas pendentes:", err);
-                    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#FF4D4D; padding:2rem;">Erro ao carregar pedidos pendentes.</td></tr>`;
-                });
-        }
-
-        async function approveCheckoutSale(txId) {
-            const t = pendingSalesMap[txId];
-            let email = t ? (t.userEmail || t.customerEmail || t.email || '') : '';
-
-            if (!email || email === 'N/A') {
-                showToast('E-mail inválido para liberar acesso.', 'warning');
-                return;
-            }
-
-            const cleanEmail = email.toLowerCase().trim();
-            const productTitle = t ? (t.productTitle || t.titulo || 'Produto VIP') : 'Produto VIP';
-            const productIdsInput = t ? (t.productIds || t.productId || t.produtoId || '') : '';
-
-            try {
-                const updateData = {
-                    status: 'completed',
-                    approvedAt: firebase.firestore.FieldValue.serverTimestamp()
-                };
-
-                await db.collection('transactions').doc(txId).set(updateData, { merge: true }).catch(() => {});
-                await db.collection('orders').doc(txId).set(updateData, { merge: true }).catch(() => {});
-
-                let pIds = [];
-                if (Array.isArray(productIdsInput)) {
-                    pIds = productIdsInput;
-                } else if (typeof productIdsInput === 'string' && productIdsInput.trim() !== '') {
-                    try {
-                        const parsed = JSON.parse(productIdsInput);
-                        if (Array.isArray(parsed)) pIds = parsed;
-                        else pIds = productIdsInput.split(',').map(s => s.trim());
-                    } catch(e) {
-                        pIds = productIdsInput.split(',').map(s => s.trim());
-                    }
-                }
-
-                if (pIds.length > 0) {
-                    const batch = db.batch();
-                    pIds.forEach(pId => {
-                        if (!pId) return;
-                        const cleanDocId = `${cleanEmail.replace(/[^a-z0-9]/gi, '_')}_${pId}`;
-                        const accessRef = db.collection('user_access').doc(cleanDocId);
-                        batch.set(accessRef, {
-                            userEmail: cleanEmail,
-                            productId: pId,
-                            productTitle: productTitle || 'Produto VIP',
-                            status: 'unlocked',
-                            unlocked: true,
-                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                        }, { merge: true });
-                    });
-
-                    const uQuery = await db.collection('users').where('email', '==', cleanEmail).get();
-                    if (!uQuery.empty) {
-                        uQuery.forEach(uDoc => {
-                            const userRef = db.collection('users').doc(uDoc.id);
-                            const updateObj = {};
-                            pIds.forEach(pId => {
-                                if (pId) updateObj[`produtos.${pId}`] = true;
-                            });
-                            batch.set(userRef, updateObj, { merge: true });
+                } else if (isEditing && titulo) {
+                    // Verifica se houve atualização de links principais ou links das aulas
+                    const linksUpdated = (newMainLink && newMainLink !== oldMainLink) || (newModulosJson !== oldModulosJson);
+                    if (linksUpdated) {
+                        await db.collection('notifications').add({
+                            type: 'link_updated',
+                            title: 'Links Atualizados no Seu Produto!',
+                            message: `Os links de acesso/aulas do produto "${titulo}" foram atualizados. Já pode aceder na aba Produtos Comprados!`,
+                            productId: targetEditId,
+                            targetAudience: 'buyers',
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
                         });
                     }
-
-                    await batch.commit();
                 }
-
-                showToast(`Venda aprovada! O(s) produto(s) foi(ram) liberado(s) para ${cleanEmail}.`, 'success');
-                loadPendingSales();
-            } catch (err) {
-                console.error("Erro ao aprovar venda:", err);
-                showToast('Erro ao aprovar venda: ' + err.message, 'warning');
+            } catch (notifErr) {
+                console.warn('Aviso ao criar notificação automática:', notifErr);
             }
-        }
+        };
 
-        async function rejectCheckoutSale(txId) {
-            try {
-                const updateData = {
-                    status: 'rejected',
-                    rejectedAt: firebase.firestore.FieldValue.serverTimestamp()
-                };
+        // 2. CARREGAR DADOS DA ABA PROMOÇÃO 24H & NOTIFICAÇÕES
+        async function loadPromoAndNotificationsAdmin() {
+            const selectEl = document.getElementById('promo-product-select');
+            const promosTbody = document.getElementById('active-promos-table-body');
+            const notifsTbody = document.getElementById('admin-notifications-table-body');
 
-                await db.collection('transactions').doc(txId).set(updateData, { merge: true }).catch(() => {});
-                await db.collection('orders').doc(txId).set(updateData, { merge: true }).catch(() => {});
-
-                const txDoc = await db.collection('transactions').doc(txId).get();
-                if (txDoc.exists) {
-                    const data = txDoc.data();
-                    const email = (data.userEmail || data.customerEmail || '').toLowerCase().trim();
-                    const pIds = data.productIds || (data.productId ? [data.productId] : []);
-
-                    if (email && pIds.length > 0) {
-                        const batch = db.batch();
-                        pIds.forEach(pId => {
-                            const cleanDocId = `${email.replace(/[^a-z0-9]/gi, '_')}_${pId}`;
-                            batch.set(db.collection('user_access').doc(cleanDocId), {
-                                status: 'locked',
-                                unlocked: false,
-                                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                            }, { merge: true });
-                        });
-                        await batch.commit();
-                    }
-                }
-
-                showToast('Venda recusada com sucesso.', 'info');
-                loadPendingSales();
-            } catch (err) {
-                showToast('Erro ao atualizar venda: ' + err.message, 'warning');
+            const pSnap = await db.collection('produtos').get();
+            if (selectEl) {
+                selectEl.innerHTML = '<option value="">-- Escolha um Produto --</option>';
             }
-        }
+            if (promosTbody) promosTbody.innerHTML = '';
 
-        function loadProducts() {
-            const tbody = document.getElementById('products-table-body');
-            if (!tbody) return;
-            if (unsubscribeProducts) unsubscribeProducts();
+            let hasPromoRows = false;
+            pSnap.forEach(doc => {
+                const p = doc.data();
+                const title = p.titulo || 'Sem Título';
+                const normalPrice = Number(p.precoAtual || 0);
 
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:2rem;"><i class="fa-solid fa-spinner fa-spin"></i> Carregando produtos...</td></tr>`;
-
-            unsubscribeProducts = db.collection('produtos')
-                .onSnapshot(snapshot => {
-                    tbody.innerHTML = '';
-                    if (snapshot.empty) {
-                        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:2rem;">Nenhum produto cadastrado.</td></tr>`;
-                        return;
-                    }
-
-                    const prods = [];
-                    snapshot.forEach(doc => {
-                        const data = doc.data();
-                        prods.push({
-                            ...data,
-                            docId: doc.id
-                        });
-                    });
-
-                    prods.sort((a, b) => parseFirebaseDate(b.createdAt || b.updatedAt) - parseFirebaseDate(a.createdAt || a.updatedAt));
-
-                    prods.forEach(p => {
-                        const realDocId = p.docId;
-                        const title = p.titulo || p.title || p.nome || 'Sem Título';
-                        const category = p.categoria || p.category || 'beats';
-                        const oldPrice = p.precoAntigo ?? p.oldPrice ?? 0;
-                        const currentPrice = p.precoAtual ?? p.price ?? p.preco ?? 0;
-                        const salesCount = p.vendas ?? p.sales ?? 0;
-                        const isFeatured = p.destaque === true || p.featured === true;
-                        const imgUrl = p.imagem || p.imageUrl || p.capa || '';
-
-                        const oldPriceHtml = oldPrice > 0 ? `<span class="price-old">${Number(oldPrice).toLocaleString('pt-AO')} Kz</span>` : '';
-                        const newPriceHtml = `<span class="price-new">${currentPrice > 0 ? Number(currentPrice).toLocaleString('pt-AO') + ' Kz' : 'Grátis'}</span>`;
-
-                        const imgTag = imgUrl 
-                            ? `<img src="${escapeHtml(imgUrl)}" style="width:42px; height:42px; object-fit:cover; border-radius:8px; border:1px solid var(--border-color);" onerror="this.onerror=null; this.src=''; this.parentElement.innerHTML='<div style=\'width:42px; height:42px; border-radius:8px; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; color:var(--text-muted);\'><i class=\'fa-solid fa-image\'></i></div>';">`
-                            : `<div style="width:42px; height:42px; border-radius:8px; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; color:var(--text-muted);"><i class="fa-solid fa-image"></i></div>`;
-
-                        const safeId = escapeJsArg(realDocId);
-
-                        tbody.innerHTML += `
-                            <tr>
-                                <td>${imgTag}</td>
-                                <td>
-                                    <strong style="font-size:0.9rem; display:block;">${escapeHtml(title)}</strong>
-                                    <span style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(p.slug || '')}</span>
-                                </td>
-                                <td><span class="cat-badge">${escapeHtml(category)}</span></td>
-                                <td>
-                                    <div class="price-box">
-                                        ${oldPriceHtml}
-                                        ${newPriceHtml}
-                                    </div>
-                                </td>
-                                <td><strong>${salesCount}</strong></td>
-                                <td>
-                                    ${isFeatured ? '<i class="fa-solid fa-star" style="color:#FFD700;"></i> Sim' : '<span style="color:var(--text-muted);">Não</span>'}
-                                </td>
-                                <td style="text-align:right;">
-                                    <div style="display:inline-flex; gap:6px;">
-                                        <button class="btn-action btn-secondary btn-icon-only" onclick="editProduct('${safeId}')" title="Editar Produto"><i class="fa-solid fa-pen-to-square" style="color:var(--info);"></i></button>
-                                        <button class="btn-action btn-danger btn-icon-only" onclick="deleteProduct('${safeId}')" title="Eliminar Produto"><i class="fa-solid fa-trash"></i></button>
-                                    </div>
-                                </td>
-                            </tr>
-                        `;
-                    });
-                }, err => {
-                    console.error("Erro ao carregar produtos:", err);
-                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#FF4D4D; padding:2rem;">Erro ao carregar produtos: ${escapeHtml(err.message)}</td></tr>`;
-                });
-        }
-
-        function deleteProduct(docId) {
-            if (!docId) return;
-            Swal.fire({
-                title: 'Eliminar Produto?',
-                text: 'Esta ação removerá o item do catálogo permanentemente.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#E50914',
-                cancelButtonColor: '#1F1F2C',
-                confirmButtonText: 'Sim, Eliminar',
-                cancelButtonText: 'Cancelar',
-                customClass: { popup: 'swal2-popup-dark', title: 'swal2-title-dark' }
-            }).then((res) => {
-                if (res.isConfirmed) {
-                    db.collection('produtos').doc(docId).delete().then(() => {
-                        showToast('Item removido com sucesso.', 'info');
-                    }).catch(err => {
-                        showToast('Erro ao remover: ' + err.message, 'warning');
-                    });
-                }
-            });
-        }
-
-        async function loadAccessRequests() {
-            const tbody = document.getElementById('access-table-body');
-            if (unsubscribeAccess) unsubscribeAccess();
-
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:2rem;"><i class="fa-solid fa-spinner fa-spin"></i> Carregando permissões e acessos...</td></tr>`;
-
-            try {
-                const accessSnap = await db.collection('user_access').get();
-
-                tbody.innerHTML = '';
-
-                if (accessSnap.empty) {
-                    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:2rem;">Nenhum registro encontrado em user_access.</td></tr>`;
-                    return;
+                if (selectEl) {
+                    selectEl.innerHTML += `<option value="${doc.id}">${escapeHtml(title)} (Atual: ${normalPrice.toLocaleString('pt-AO')} Kz)</option>`;
                 }
 
-                const accessList = [];
-
-                accessSnap.forEach(doc => {
-                    const acc = doc.data();
-                    accessList.push({
-                        id: doc.id,
-                        userId: acc.userId || '',
-                        userEmail: acc.userEmail || acc.email || '',
-                        userName: acc.userName || 'Cliente VIP',
-                        whatsapp: acc.whatsapp || '',
-                        productId: acc.productId || '',
-                        productTitle: acc.productTitle || 'Produto Sem Título',
-                        status: acc.status || (acc.unlocked ? 'unlocked' : 'locked'),
-                        requestedAt: acc.requestedAt ? parseFirebaseDate(acc.requestedAt) : new Date()
-                    });
-                });
-
-                accessList.sort((a, b) => b.requestedAt - a.requestedAt);
-
-                accessList.forEach(acc => {
-                    const currentStatus = acc.status || 'locked';
-                    const isUnlocked = currentStatus === 'unlocked';
-                    const cleanWhatsapp = acc.whatsapp ? String(acc.whatsapp).replace(/\D/g, '') : '';
-                    
-                    const clientIdentifier = acc.userEmail 
-                        ? `${escapeHtml(acc.userName || 'Cliente VIP')} <br><span style="font-size:0.75rem; color:var(--primary);"><i class="fa-regular fa-envelope"></i> ${escapeHtml(acc.userEmail)}</span>` 
-                        : escapeHtml(acc.userName || acc.userId || 'Utilizador');
-
-                    const safeDocId = escapeJsArg(acc.id || '');
-                    const safeUserId = escapeJsArg(acc.userId || '');
-                    const safeUserEmail = escapeJsArg(acc.userEmail || '');
-                    const safeProductId = escapeJsArg(acc.productId || '');
-
-                    tbody.innerHTML += `
+                if (p.promo24hActive && p.promo24hExpiresAt) {
+                    hasPromoRows = true;
+                    const isStillValid = Number(p.promo24hExpiresAt) > Date.now();
+                    const expDateStr = new Date(Number(p.promo24hExpiresAt)).toLocaleString('pt-AO');
+                    promosTbody.innerHTML += `
                         <tr>
-                            <td>${clientIdentifier}</td>
-                            <td><strong>${escapeHtml(acc.productTitle)}</strong></td>
+                            <td><strong>${escapeHtml(title)}</strong></td>
+                            <td>${normalPrice.toLocaleString('pt-AO')} Kz</td>
+                            <td style="color:var(--success); font-weight:800;">${Number(p.promo24hPrice || 0).toLocaleString('pt-AO')} Kz</td>
                             <td>
-                                ${cleanWhatsapp ? `
-                                    <a href="https://wa.me/${cleanWhatsapp}" target="_blank" style="color:var(--success); text-decoration:none;">
-                                        <i class="fa-brands fa-whatsapp"></i> ${escapeHtml(acc.whatsapp)}
-                                    </a>
-                                ` : '<span style="color:var(--text-muted);">N/A</span>'}
-                            </td>
-                            <td>
-                                <span style="padding:4px 10px; border-radius:6px; font-size:0.75rem; font-weight:700; background:${isUnlocked ? 'rgba(16,185,129,0.15); color:var(--success);' : 'rgba(245,158,11,0.15); color:var(--warning);'}">
-                                    ${isUnlocked ? '<i class="fa-solid fa-lock-open"></i> Liberado' : '<span style="color:var(--warning);"><i class="fa-solid fa-lock"></i> Revogado</span>'}
-                                </span>
+                                ${isStillValid
+                                    ? `<span style="color:var(--warning); font-weight:700;"><i class="fa-solid fa-fire"></i> Ativa até ${expDateStr}</span>`
+                                    : `<span style="color:var(--text-muted);">Expirada (${expDateStr})</span>`
+                                }
                             </td>
                             <td style="text-align:right;">
-                                <button class="btn-action ${isUnlocked ? 'btn-danger' : 'btn-success'}" onclick="toggleAccess('${safeDocId}', '${currentStatus}', '${safeUserId}', '${safeUserEmail}', '${safeProductId}')">
-                                    ${isUnlocked ? '<i class="fa-solid fa-lock"></i> Revogar Acesso' : '<i class="fa-solid fa-unlock"></i> Conceder Acesso'}
+                                <button class="btn-action btn-danger" style="padding:6px 12px; font-size:0.78rem;" onclick="cancelPromo24h('${doc.id}')">
+                                    <i class="fa-solid fa-ban"></i> Encerrar
                                 </button>
                             </td>
                         </tr>
                     `;
-                });
-
-            } catch (err) {
-                console.error("Erro ao carregar solicitações de acesso:", err);
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#FF4D4D; padding:2rem;">Erro ao carregar dados de acesso.</td></tr>`;
-            }
-        }
-
-        async function toggleAccess(id, currentStatus, userId, userEmail, productId) {
-            const newStatus = currentStatus === 'unlocked' ? 'locked' : 'unlocked';
-            
-            try {
-                const cleanEmail = (userEmail || 'user').toLowerCase().trim().replace(/[^a-z0-9]/gi, '_');
-                const cleanDocId = id && id.includes('_') ? id : `${cleanEmail}_${productId || 'geral'}`;
-                
-                await db.collection('user_access').doc(cleanDocId).set({
-                    userEmail: userEmail || '',
-                    productId: productId || '',
-                    status: newStatus,
-                    unlocked: (newStatus === 'unlocked'),
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                }, { merge: true });
-
-                try {
-                    let targetDocId = userId;
-                    if (!targetDocId && userEmail) {
-                        const uQuery = await db.collection('users').where('email', '==', userEmail.toLowerCase().trim()).limit(1).get();
-                        if (!uQuery.empty) targetDocId = uQuery.docs[0].id;
-                    }
-
-                    if (targetDocId && productId) {
-                        await db.collection('users').doc(targetDocId).set({
-                            produtos: {
-                                [productId]: (newStatus === 'unlocked')
-                            }
-                        }, { merge: true });
-                    }
-                } catch (uErr) {
-                    console.warn("Sincronização em 'users' omitida:", uErr);
                 }
-
-                showToast(`Acesso ao produto ${newStatus === 'unlocked' ? 'concedido' : 'retirado'} com sucesso!`, newStatus === 'unlocked' ? 'success' : 'info');
-                loadAccessRequests();
-
-            } catch (err) {
-                console.error("Erro ao alterar acesso:", err);
-                showToast('Erro ao atualizar permissão: ' + err.message, 'warning');
-            }
-        }
-
-        async function openGrantAccessModal() {
-            document.getElementById('grant-email').value = '';
-            document.getElementById('grant-access-modal').style.display = 'flex';
-
-            const datalist = document.getElementById('registered-emails-list');
-            datalist.innerHTML = '';
-            try {
-                const uniqueEmails = new Set();
-                const usersSnap = await db.collection('users').get();
-                usersSnap.forEach(uDoc => {
-                    const u = uDoc.data();
-                    const e = u.email || u.userEmail;
-                    if (e) uniqueEmails.add(e.toLowerCase().trim());
-                });
-                const txSnap = await db.collection('transactions').get();
-                txSnap.forEach(tDoc => {
-                    const e = tDoc.data().userEmail || tDoc.data().email;
-                    if (e && e !== 'N/A') uniqueEmails.add(e.toLowerCase().trim());
-                });
-
-                uniqueEmails.forEach(email => {
-                    const opt = document.createElement('option');
-                    opt.value = email;
-                    datalist.appendChild(opt);
-                });
-            } catch (err) {
-                console.warn('Não foi possível carregar sugestões de e-mail:', err);
-            }
-
-            await renderGrantProductsList();
-        }
-
-        async function renderGrantProductsList() {
-            const productsList = document.getElementById('grant-products-list');
-            productsList.innerHTML = `<p style="color:var(--text-muted); font-size:0.85rem; text-align:center;">Carregando produtos...</p>`;
-
-            try {
-                const pSnap = await db.collection('produtos').get();
-                if (pSnap.empty) {
-                    productsList.innerHTML = `<p style="color:var(--warning); font-size:0.85rem; text-align:center;">Nenhum produto cadastrado no catálogo.</p>`;
-                    return;
-                }
-
-                const prods = [];
-                pSnap.forEach(pDoc => {
-                    const pData = pDoc.data();
-                    prods.push({
-                        id: pDoc.id,
-                        titulo: pData.titulo || pData.title || pData.nome || 'Produto sem título',
-                        categoria: pData.categoria || pData.category || 'geral'
-                    });
-                });
-                prods.sort((a, b) => (a.titulo || '').localeCompare(b.titulo || ''));
-
-                productsList.innerHTML = '';
-                prods.forEach(p => {
-                    const pId = p.id;
-                    const pTitle = p.titulo;
-                    const pCat = p.categoria;
-
-                    productsList.innerHTML += `
-                        <label class="product-checkbox-item">
-                            <input type="checkbox" name="grant_product_ids" value="${pId}" data-title="${escapeHtml(pTitle)}" data-category="${escapeHtml(pCat)}">
-                            <div style="display:flex; flex-direction:column;">
-                                <strong style="font-size:0.88rem; color:#FFF;">${escapeHtml(pTitle)}</strong>
-                                <span style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase;">Categoria: ${escapeHtml(pCat)}</span>
-                            </div>
-                        </label>
-                    `;
-                });
-            } catch (err) {
-                productsList.innerHTML = `<p style="color:#FF4D4D; font-size:0.85rem; text-align:center;">Erro ao carregar lista de produtos.</p>`;
-            }
-        }
-
-        async function onGrantEmailChange() {
-            const emailInput = document.getElementById('grant-email').value.trim().toLowerCase();
-            const checkboxes = document.querySelectorAll('input[name="grant_product_ids"]');
-            
-            checkboxes.forEach(cb => cb.checked = false);
-
-            if (!emailInput) return;
-
-            try {
-                const accessSnap = await db.collection('user_access')
-                    .where('userEmail', '==', emailInput)
-                    .where('status', '==', 'unlocked')
-                    .get();
-
-                accessSnap.forEach(doc => {
-                    const pId = doc.data().productId;
-                    const cb = document.querySelector(`input[name="grant_product_ids"][value="${pId}"]`);
-                    if (cb) cb.checked = true;
-                });
-
-                const userQuery = await db.collection('users').where('email', '==', emailInput).limit(1).get();
-                if (!userQuery.empty) {
-                    const uData = userQuery.docs[0].data();
-                    if (uData.produtos) {
-                        checkboxes.forEach(cb => {
-                            if (uData.produtos[cb.value] === true) {
-                                cb.checked = true;
-                            }
-                        });
-                    }
-                }
-            } catch (err) {
-                console.log("Erro ao carregar permissões do e-mail:", err);
-            }
-        }
-
-        function closeGrantAccessModal() {
-            document.getElementById('grant-access-modal').style.display = 'none';
-        }
-
-        function toggleSelectAllGrantProducts() {
-            const checkboxes = document.querySelectorAll('input[name="grant_product_ids"]');
-            if (checkboxes.length === 0) return;
-            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
-            checkboxes.forEach(cb => cb.checked = !allChecked);
-        }
-
-        async function submitGrantAccess() {
-            const emailInput = document.getElementById('grant-email').value.trim().toLowerCase();
-            const allBoxes = document.querySelectorAll('input[name="grant_product_ids"]');
-
-            if (!emailInput) {
-                showToast('Informe o e-mail do cliente.', 'warning');
-                return;
-            }
-
-            const btnSubmit = document.getElementById('btn-grant-access');
-            btnSubmit.disabled = true;
-            btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Atualizando Acessos...';
-
-            try {
-                let clientName = 'Cliente VIP';
-                let clientWhatsapp = '';
-                let userId = null;
-
-                try {
-                    const userQuery = await db.collection('users').where('email', '==', emailInput).limit(1).get();
-                    if (!userQuery.empty) {
-                        const uData = userQuery.docs[0].data();
-                        clientName = uData.name || uData.nome || uData.displayName || clientName;
-                        clientWhatsapp = uData.whatsapp || uData.telefone || '';
-                        userId = userQuery.docs[0].id;
-                    }
-                } catch (uQueryErr) {
-                    console.warn("Consulta à coleção 'users' omitida:", uQueryErr);
-                }
-
-                const batchAccess = db.batch();
-                const userProductsUpdate = { produtos: {} };
-                let countGranted = 0;
-
-                allBoxes.forEach(box => {
-                    const productId = box.value;
-                    const productTitle = box.getAttribute('data-title');
-                    const productCategory = box.getAttribute('data-category');
-                    const isChecked = box.checked;
-                    
-                    const docId = `${emailInput.replace(/[^a-z0-9]/gi, '_')}_${productId}`;
-                    const docRef = db.collection('user_access').doc(docId);
-
-                    if (isChecked) {
-                        countGranted++;
-                        batchAccess.set(docRef, {
-                            userEmail: emailInput,
-                            userId: userId || emailInput,
-                            userName: clientName,
-                            whatsapp: clientWhatsapp,
-                            productId: productId,
-                            productTitle: productTitle,
-                            category: productCategory,
-                            status: 'unlocked',
-                            unlocked: true,
-                            requestedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                        }, { merge: true });
-
-                        userProductsUpdate.produtos[productId] = true;
-                    } else {
-                        batchAccess.set(docRef, {
-                            userEmail: emailInput,
-                            userId: userId || emailInput,
-                            userName: clientName,
-                            whatsapp: clientWhatsapp,
-                            productId: productId,
-                            productTitle: productTitle,
-                            category: productCategory,
-                            status: 'locked',
-                            unlocked: false,
-                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                        }, { merge: true });
-
-                        userProductsUpdate.produtos[productId] = false;
-                    }
-                });
-
-                await batchAccess.commit();
-
-                if (userId) {
-                    try {
-                        await db.collection('users').doc(userId).set(userProductsUpdate, { merge: true });
-                    } catch (uSetErr) {
-                        console.warn("Sincronização em 'users' omitida:", uSetErr);
-                    }
-                }
-
-                showToast(`Permissões salvas! (${countGranted} ativo(s)) para o e-mail ${emailInput}.`, 'success');
-                closeGrantAccessModal();
-                loadAccessRequests();
-
-            } catch (err) {
-                console.error("Erro ao alterar acessos:", err);
-                showToast("Erro ao alterar acessos: " + err.message, "warning");
-            } finally {
-                btnSubmit.disabled = false;
-                btnSubmit.innerHTML = '<i class="fa-solid fa-check-double"></i> Confirmar & Salvar Permissões';
-            }
-        }
-
-        // CARREGAMENTO OTIMIZADO DA LISTA DE CHATS
-        function loadChatUsers() {
-            const chatUsersList = document.getElementById('chat-users-list');
-            if (unsubscribeChatList) unsubscribeChatList();
-
-            unsubscribeChatList = db.collection('chats')
-                .orderBy('updatedAt', 'desc')
-                .limit(50)
-                .onSnapshot(snapshot => {
-                    if (snapshot.empty) {
-                        chatUsersList.innerHTML = `<p style="padding:1rem; color:var(--text-muted); font-size:0.8rem; text-align:center;">Nenhuma conversa iniciada.</p>`;
-                        return;
-                    }
-
-                    let html = '';
-                    snapshot.docs.forEach(doc => {
-                        const c = doc.data();
-                        const isActive = doc.id === activeChatUserId ? 'active' : '';
-                        const userEmail = c.userEmail || c.email || '';
-                        const userName = c.userName || 'Cliente VIP';
-                        const safeUserName = escapeJsArg(userName);
-                        const safeUserEmail = escapeJsArg(userEmail);
-
-                        html += `
-                            <div class="chat-user-item ${isActive}" onclick="selectChatUser('${doc.id}', '${safeUserName}', '${safeUserEmail}')">
-                                <div class="avatar-box" style="width:36px; height:36px; font-size:0.9rem;"><i class="fa-solid fa-user"></i></div>
-                                <div style="overflow:hidden; width:100%;">
-                                    <strong style="font-size:0.88rem; display:block; text-overflow:ellipsis; white-space:nowrap; overflow:hidden;">${escapeHtml(userName)}</strong>
-                                    ${userEmail ? `<span style="font-size:0.75rem; color:var(--primary); display:block; text-overflow:ellipsis; white-space:nowrap; overflow:hidden;"><i class="fa-regular fa-envelope"></i> ${escapeHtml(userEmail)}</span>` : ''}
-                                    <span style="font-size:0.72rem; color:var(--text-muted); text-overflow:ellipsis; white-space:nowrap; overflow:hidden; display:block;">${escapeHtml(c.lastMessage || 'Conversa iniciada')}</span>
-                                </div>
-                            </div>
-                        `;
-                    });
-
-                    chatUsersList.innerHTML = html;
-                });
-        }
-
-        async function selectChatUser(userId, userName, userEmail) {
-            activeChatUserId = userId;
-
-            if (!userEmail) {
-                try {
-                    const uDoc = await db.collection('users').doc(userId).get();
-                    if (uDoc.exists) {
-                        const uData = uDoc.data();
-                        userEmail = uData.email || uData.userEmail || '';
-                    }
-                } catch (err) {
-                    console.log("Erro ao recuperar e-mail:", err);
-                }
-            }
-
-            const emailDisplay = userEmail 
-                ? `<a href="mailto:${escapeHtml(userEmail)}?subject=Suporte%20Loneke%20no%20Beat" style="font-size:0.82rem; font-weight:normal; color:var(--primary); text-decoration:none;" title="Enviar e-mail"><i class="fa-regular fa-envelope"></i> ${escapeHtml(userEmail)}</a>`
-                : `<span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted);">E-mail não cadastrado</span>`;
-
-            document.getElementById('chat-header').innerHTML = `
-                <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
-                    <span><i class="fa-solid fa-user" style="color:var(--primary); margin-right:8px;"></i> ${escapeHtml(userName)}</span>
-                    <div>${emailDisplay}</div>
-                </div>
-            `;
-
-            loadChatUsers();
-
-            const box = document.getElementById('chat-messages');
-            if (unsubscribeChatMessages) unsubscribeChatMessages();
-
-            unsubscribeChatMessages = db.collection('chats').doc(userId).collection('messages')
-                .orderBy('timestamp', 'asc')
-                .onSnapshot(snapshot => {
-                    box.innerHTML = '';
-                    if (snapshot.empty) {
-                        box.innerHTML = `<p style="color:var(--text-muted); text-align:center; margin-top:auto; margin-bottom:auto;">Sem mensagens com este cliente.</p>`;
-                        return;
-                    }
-
-                    snapshot.forEach(doc => {
-                        const m = doc.data();
-                        const isAdmin = m.sender === 'admin';
-                        const isSystem = m.sender === 'system';
-
-                        if (isSystem) {
-                            box.innerHTML += `
-                                <div style="align-self:center; background:rgba(229, 9, 20, 0.15); border:1px dashed var(--primary); padding:10px 14px; border-radius:12px; max-width:92%; font-size:0.82rem; color:#FFF; margin:6px 0;">
-                                    <div>${escapeHtml(m.text)}</div>
-                                </div>
-                            `;
-                        } else {
-                            box.innerHTML += `
-                                <div style="align-self:${isAdmin ? 'flex-end' : 'flex-start'}; background:${isAdmin ? 'var(--primary)' : 'rgba(255,255,255,0.08)'}; padding:10px 14px; border-radius:12px; max-width:70%; font-size:0.85rem; color:#FFF;">
-                                    ${escapeHtml(m.text)}
-                                </div>
-                            `;
-                        }
-                    });
-                    box.scrollTop = box.scrollHeight;
-                });
-        }
-
-        function sendAdminMessage() {
-            if (!activeChatUserId) {
-                showToast('Selecione um cliente para responder.', 'warning');
-                return;
-            }
-
-            const input = document.getElementById('chat-input');
-            const text = input.value.trim();
-            if (!text) return;
-
-            input.value = '';
-
-            const batch = db.batch();
-            const chatRef = db.collection('chats').doc(activeChatUserId);
-            const msgRef = chatRef.collection('messages').doc();
-
-            batch.set(chatRef, {
-                lastMessage: text,
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: true });
-
-            batch.set(msgRef, {
-                sender: 'admin',
-                text: text,
-                timestamp: firebase.firestore.FieldValue.serverTimestamp()
             });
 
-            batch.commit().catch(err => {
-                console.error("Erro ao enviar mensagem:", err);
-                showToast("Erro ao enviar mensagem: " + err.message, "warning");
-            });
-        }
+            if (promosTbody && !hasPromoRows) {
+                promosTbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:1.5rem;">Nenhuma promoção 24h ativa no momento.</td></tr>`;
+            }
 
-        function loadUsers() {
-            const tbody = document.getElementById('users-table-body');
-            if (!tbody) return;
-            if (unsubscribeUsers) unsubscribeUsers();
-
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:2rem;"><i class="fa-solid fa-spinner fa-spin"></i> Carregando usuários...</td></tr>`;
-
-            unsubscribeUsers = db.collection('users')
-                .onSnapshot(snapshot => {
-                    tbody.innerHTML = '';
-                    if (snapshot.empty) {
-                        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:2rem;">Nenhum usuário cadastrado.</td></tr>`;
-                        return;
-                    }
-
-                    const usersList = [];
-                    snapshot.forEach(doc => {
-                        usersList.push({
-                            id: doc.id,
-                            ...doc.data()
-                        });
-                    });
-
-                    usersList.sort((a, b) => parseFirebaseDate(b.createdAt) - parseFirebaseDate(a.createdAt));
-
-                    usersList.forEach(u => {
-                        const userId = u.id;
-                        const userName = u.name || u.nome || u.displayName || 'Utilizador VIP';
-                        const userEmail = u.email || u.userEmail || 'N/A';
-                        const whatsapp = u.whatsapp || u.telefone || '';
-                        const country = u.pais || u.country || 'Angola';
-                        const createdAt = u.createdAt ? parseFirebaseDate(u.createdAt).toLocaleDateString('pt-AO') : 'N/A';
-
-                        let activeProductsCount = 0;
-                        if (u.produtos && typeof u.produtos === 'object') {
-                            activeProductsCount = Object.values(u.produtos).filter(v => v === true).length;
-                        }
-
-                        const cleanWhatsapp = whatsapp ? String(whatsapp).replace(/\D/g, '') : '';
-                        const safeUserId = escapeJsArg(userId);
-                        const safeUserName = escapeJsArg(userName);
-                        const safeUserEmail = escapeJsArg(userEmail);
-
-                        tbody.innerHTML += `
+            if (notifsTbody) {
+                const nSnap = await db.collection('notifications').orderBy('createdAt', 'desc').limit(30).get();
+                notifsTbody.innerHTML = '';
+                if (nSnap.empty) {
+                    notifsTbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:1.5rem;">Nenhuma notificação publicada.</td></tr>`;
+                } else {
+                    nSnap.forEach(doc => {
+                        const n = doc.data();
+                        const dStr = n.createdAt ? parseFirebaseDate(n.createdAt).toLocaleString('pt-AO') : 'Recente';
+                        notifsTbody.innerHTML += `
                             <tr>
-                                <td>
-                                    <strong>${escapeHtml(userName)}</strong>
-                                </td>
-                                <td>
-                                    <span style="color:var(--primary); font-weight:600;"><i class="fa-regular fa-envelope"></i> ${escapeHtml(userEmail)}</span>
-                                </td>
-                                <td>
-                                    ${cleanWhatsapp ? `
-                                        <a href="https://wa.me/${cleanWhatsapp}" target="_blank" style="color:var(--success); text-decoration:none;">
-                                            <i class="fa-brands fa-whatsapp"></i> ${escapeHtml(whatsapp)}
-                                        </a>
-                                    ` : '<span style="color:var(--text-muted);">N/A</span>'}
-                                </td>
-                                <td>${escapeHtml(country)}</td>
-                                <td><span class="cat-badge" style="background:rgba(16,185,129,0.1); color:var(--success); border-color:rgba(16,185,129,0.2);">${activeProductsCount} Ativo(s)</span></td>
-                                <td style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(createdAt)}</td>
+                                <td style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(dStr)}</td>
+                                <td><span class="cat-badge">${escapeHtml(n.type || 'geral')}</span></td>
+                                <td><strong>${escapeHtml(n.title || '')}</strong></td>
+                                <td style="font-size:0.82rem; color:var(--text-muted);">${escapeHtml(n.message || '')}</td>
                                 <td style="text-align:right;">
-                                    <div style="display:inline-flex; gap:6px;">
-                                        <button class="btn-action btn-primary btn-icon-only" onclick="openUserChat('${safeUserId}', '${safeUserName}', '${safeUserEmail}')" title="Trocar Mensagem / Suporte Chat">
-                                            <i class="fa-solid fa-comments"></i>
-                                        </button>
-                                        <button class="btn-action btn-danger btn-icon-only" onclick="deleteUser('${safeUserId}', '${safeUserEmail}', '${safeUserName}')" title="Eliminar Usuário permanentemente">
-                                            <i class="fa-solid fa-user-xmark"></i>
-                                        </button>
-                                    </div>
+                                    <button class="btn-action btn-danger btn-icon-only" onclick="deleteNotification('${doc.id}')" title="Apagar Notificação">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
                                 </td>
                             </tr>
                         `;
                     });
-                }, err => {
-                    console.error("Erro ao carregar usuários:", err);
-                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#FF4D4D; padding:2rem;">Erro ao carregar lista de usuários.</td></tr>`;
-                });
-        }
-
-        function openUserChat(userId, userName, userEmail) {
-            const chatMenuItem = document.querySelector('.menu-item[onclick*="chat"]');
-            switchView('chat', chatMenuItem);
-            selectChatUser(userId, userName, userEmail);
-        }
-
-        function deleteUser(userId, userEmail, userName) {
-            if (!userId) return;
-
-            Swal.fire({
-                title: 'Eliminar Usuário?',
-                text: `Deseja apagar permanentemente o usuário "${userName}" (${userEmail}) e remover suas permissões do banco de dados?`,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#E50914',
-                cancelButtonColor: '#1F1F2C',
-                confirmButtonText: 'Sim, Eliminar',
-                cancelButtonText: 'Cancelar',
-                customClass: { popup: 'swal2-popup-dark', title: 'swal2-title-dark' }
-            }).then(async (res) => {
-                if (res.isConfirmed) {
-                    try {
-                        await db.collection('users').doc(userId).delete();
-
-                        if (userEmail && userEmail !== 'N/A') {
-                            const accessSnap = await db.collection('user_access').where('userEmail', '==', userEmail).get();
-                            if (!accessSnap.empty) {
-                                const batch = db.batch();
-                                accessSnap.forEach(doc => batch.delete(doc.ref));
-                                await batch.commit();
-                            }
-                        }
-
-                        showToast(`Usuário "${userName}" removido com sucesso do banco de dados.`, 'info');
-                    } catch (err) {
-                        console.error("Erro ao eliminar usuário:", err);
-                        showToast('Erro ao remover usuário: ' + err.message, 'warning');
-                    }
                 }
+            }
+        }
+
+        // 3. ATIVAR PROMOÇÃO 24H E NOTIFICAR CLIENTES
+        async function launchPromo24h() {
+            const productId = document.getElementById('promo-product-select').value;
+            const promoPrice = Number(document.getElementById('promo-price-input').value || 0);
+
+            if (!productId || promoPrice <= 0) {
+                showToast('Selecione um produto e informe um preço promocional válido.', 'warning');
+                return;
+            }
+
+            const expiresAt = Date.now() + (24 * 60 * 60 * 1000); // Expira exatamente em 24 horas
+            const pDoc = await db.collection('produtos').doc(productId).get();
+            const title = pDoc.exists ? (pDoc.data().titulo || 'Produto VIP') : 'Produto VIP';
+
+            await db.collection('produtos').doc(productId).set({
+                promo24hActive: true,
+                promo24hPrice: promoPrice,
+                promo24hStartedAt: Date.now(),
+                promo24hExpiresAt: expiresAt
+            }, { merge: true });
+
+            await db.collection('notifications').add({
+                type: 'new_product',
+                title: '🔥 Promoção Relâmpago 24h Ativada!',
+                message: `O produto "${title}" entrou em Promoção 24h por apenas ${promoPrice.toLocaleString('pt-AO')} Kz! Aproveite antes que expire.`,
+                targetAudience: 'all',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
+
+            document.getElementById('promo-price-input').value = '';
+            showToast('Promoção 24h ativada com sucesso!', 'success');
+            loadPromoAndNotificationsAdmin();
+        }
+
+        async function cancelPromo24h(productId) {
+            await db.collection('produtos').doc(productId).set({
+                promo24hActive: false,
+                promo24hExpiresAt: 0
+            }, { merge: true });
+            showToast('Promoção 24h encerrada.', 'info');
+            loadPromoAndNotificationsAdmin();
+        }
+
+        // 4. ENVIAR NOTIFICAÇÃO MANUAL DE SERVIÇOS / AVISOS
+        async function sendCustomNotification() {
+            const type = document.getElementById('notif-type-select').value;
+            const title = document.getElementById('notif-title-input').value.trim();
+            const message = document.getElementById('notif-message-input').value.trim();
+
+            if (!title || !message) {
+                showToast('Preencha o título e a mensagem da notificação.', 'warning');
+                return;
+            }
+
+            await db.collection('notifications').add({
+                type: type,
+                title: title,
+                message: message,
+                targetAudience: 'all',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            document.getElementById('notif-title-input').value = '';
+            document.getElementById('notif-message-input').value = '';
+            showToast('Notificação publicada para os clientes!', 'success');
+            loadPromoAndNotificationsAdmin();
+        }
+
+        async function deleteNotification(notifId) {
+            await db.collection('notifications').doc(notifId).delete();
+            showToast('Notificação removida.', 'info');
+            loadPromoAndNotificationsAdmin();
+        }
+
+        // 5. CONECTAR A NOVA ABA NO switchView DO ADMIN
+        const _origAdminSwitchView = switchView;
+        switchView = function(tabId, menuElement) {
+            _origAdminSwitchView(tabId, menuElement);
+            if (tabId === 'promo-notifications') {
+                loadPromoAndNotificationsAdmin();
+            }
+        };
+
+        // =========================================================
+        // CRIAR CONTA DE USUÁRIO (SEM DESLOGAR O ADMIN)
+        // =========================================================
+        async function openCreateUserModal() {
+            const form = document.getElementById('form-create-user');
+            if (form) form.reset();
+
+            const list = document.getElementById('new-user-products-list');
+            if (list) {
+                list.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding:0.75rem;">Carregando produtos...</p>';
+            }
+
+            document.getElementById('create-user-modal').style.display = 'flex';
+
+            if (db && cachedProducts.length === 0) {
+                await loadProducts();
+            }
+
+            if (list) {
+                if (cachedProducts.length === 0) {
+                    list.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding:0.75rem;">Nenhum produto cadastrado.</p>';
+                } else {
+                    list.innerHTML = cachedProducts.map(p => `
+                        <label class="product-checkbox-item">
+                            <input type="checkbox" class="new-user-prod-cb" value="${escapeHtml(p.id)}">
+                            <span>${escapeHtml(p.titulo || 'Produto')}</span>
+                        </label>
+                    `).join('');
+                }
+            }
+        }
+
+        function closeCreateUserModal() {
+            document.getElementById('create-user-modal').style.display = 'none';
+        }
+
+        function toggleSelectAllNewUserProducts() {
+            const cbs = Array.from(document.querySelectorAll('.new-user-prod-cb'));
+            const allChecked = cbs.length > 0 && cbs.every(cb => cb.checked);
+            cbs.forEach(cb => cb.checked = !allChecked);
+        }
+
+        async function submitCreateUser(event) {
+            event.preventDefault();
+            if (!db) return;
+
+            const name = document.getElementById('new-user-name').value.trim();
+            const email = document.getElementById('new-user-email').value.trim().toLowerCase();
+            const password = document.getElementById('new-user-password').value;
+            const whatsapp = document.getElementById('new-user-whatsapp').value.trim();
+            const role = document.getElementById('new-user-role').value || 'client';
+            const selectedProductIds = Array.from(document.querySelectorAll('.new-user-prod-cb:checked')).map(cb => cb.value);
+            const btn = document.getElementById('btn-create-user-submit');
+
+            if (!email || password.length < 6) {
+                showToast('Informe um e-mail válido e senha com no mínimo 6 caracteres.', 'warning');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Criando...';
+
+            let secondaryApp = null;
+            try {
+                // Instância secundária para não derrubar a sessão do admin atual
+                const existing = firebase.apps.find(a => a.name === 'AdminCreateUserApp');
+                secondaryApp = existing || firebase.initializeApp(firebaseConfig, 'AdminCreateUserApp');
+                const secondaryAuth = secondaryApp.auth();
+
+                const userCredential = await secondaryAuth.createUserWithEmailAndPassword(email, password);
+                const newUser = userCredential.user;
+                const displayName = name || email.split('@')[0];
+
+                await newUser.updateProfile({ displayName }).catch(() => {});
+
+                // Salva no Firestore usando o mesmo UID do Auth já com os produtos marcados
+                await db.collection('users').doc(newUser.uid).set({
+                    uid: newUser.uid,
+                    name: displayName,
+                    email: email,
+                    whatsapp: whatsapp,
+                    role: role,
+                    unlockedProducts: selectedProductIds,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+
+                await secondaryAuth.signOut();
+
+                const msgExtra = selectedProductIds.length > 0
+                    ? ` com ${selectedProductIds.length} produto(s) liberado(s)`
+                    : '';
+                showToast(`Conta criada${msgExtra}!`, 'success', 'Usuário Criado');
+                closeCreateUserModal();
+                loadUsers();
+                if (typeof loadAccessTable === 'function') loadAccessTable();
+                if (typeof loadDashboardData === 'function') loadDashboardData();
+            } catch (err) {
+                console.error('Erro ao criar usuário:', err);
+                let msg = 'Não foi possível criar a conta.';
+                if (err.code === 'auth/email-already-in-use') msg = 'Este e-mail já está cadastrado.';
+                else if (err.code === 'auth/invalid-email') msg = 'E-mail inválido.';
+                else if (err.code === 'auth/weak-password') msg = 'A senha deve ter pelo menos 6 caracteres.';
+                showToast(msg, 'warning', 'Erro');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Criar Conta';
+            }
         }
     </script>
 </body>
