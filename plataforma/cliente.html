@@ -1020,6 +1020,24 @@
                         <h4 style="font-family:'Montserrat',sans-serif; font-size:1.05rem; font-weight:800; color:#FFF;" id="lms-current-lesson-title">Selecione uma aula</h4>
                         <p style="font-size:0.85rem; color:var(--text-muted);" id="lms-current-lesson-desc">Aproveite as videoaulas práticas.</p>
                     </div>
+
+                    <div id="lms-formation-materials-box" style="display:none; margin-top:1.2rem; padding:1.2rem; background:rgba(255,255,255,0.03); border:1px solid var(--border-color); border-radius:var(--radius-md); flex-direction:column; gap:1rem;">
+                        <div style="font-family:'Montserrat',sans-serif; font-size:0.95rem; font-weight:800; color:#FFF;">
+                            <i class="fa-solid fa-toolbox" style="color:var(--primary);"></i> Materiais da Formação
+                        </div>
+                        <div id="lms-drumkits-section" style="display:none;">
+                            <div style="font-size:0.78rem; font-weight:800; color:var(--warning); text-transform:uppercase; margin-bottom:6px;"><i class="fa-solid fa-drum"></i> Drumkits</div>
+                            <div id="lms-drumkits-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                        </div>
+                        <div id="lms-programas-section" style="display:none;">
+                            <div style="font-size:0.78rem; font-weight:800; color:var(--info); text-transform:uppercase; margin-bottom:6px;"><i class="fa-solid fa-laptop-code"></i> Programas</div>
+                            <div id="lms-programas-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                        </div>
+                        <div id="lms-plugins-section" style="display:none;">
+                            <div style="font-size:0.78rem; font-weight:800; color:var(--success); text-transform:uppercase; margin-bottom:6px;"><i class="fa-solid fa-plug"></i> Plugins</div>
+                            <div id="lms-plugins-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="lms-sidebar-section">
@@ -1421,6 +1439,42 @@
         document.getElementById('lms-iframe-player').src = formatEmbedVideoUrl(lesson.videoUrl);
     }
 
+function renderFormationMaterialsGroup(sectionId, listId, items) {
+        const section = document.getElementById(sectionId);
+        const list = document.getElementById(listId);
+        if (!section || !list) return false;
+        const valid = (Array.isArray(items) ? items : []).filter(it => it && (it.nome || it.link));
+        if (valid.length === 0) {
+            section.style.display = 'none';
+            list.innerHTML = '';
+            return false;
+        }
+        section.style.display = 'block';
+        list.innerHTML = valid.map(it => {
+            const name = escapeHtml(it.nome || 'Material');
+            const link = String(it.link || '').trim();
+            if (link) {
+                return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(255,255,255,0.04); border:1px solid var(--border-color); border-radius:8px; padding:8px 12px;">
+                        <span style="font-size:0.85rem; color:#FFF; font-weight:600;">${name}</span>
+                        <a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="btn-action btn-success" style="width:auto; padding:6px 12px; font-size:0.75rem;">
+                            <i class="fa-solid fa-download"></i> Baixar
+                        </a>
+                    </div>
+                `;
+            }
+            return `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(255,255,255,0.02); border:1px solid var(--border-color); border-radius:8px; padding:8px 12px; opacity:0.65;">
+                    <span style="font-size:0.85rem; color:var(--text-muted); font-weight:600;">${name}</span>
+                    <button type="button" class="btn-action btn-secondary" disabled style="width:auto; padding:6px 12px; font-size:0.75rem; cursor:not-allowed; opacity:0.6;">
+                        <i class="fa-solid fa-clock"></i> Em breve
+                    </button>
+                </div>
+            `;
+        }).join('');
+        return true;
+    }
+
     function openCoursePlayer(productId) {
         const prod = allProductsCache.find(p => String(p.id || p.product_id) === String(productId));
         if (!prod) return;
@@ -1433,6 +1487,7 @@
                     moduleName: modName,
                     title: aula.titulo || aula.nome || `Aula ${aIdx + 1}`,
                     videoUrl: aula.videoUrl || aula.url || aula.video || '',
+                    downloadUrl: aula.downloadUrl || '',
                     materialUrl: aula.materialUrl || '',
                     desc: aula.descricao || ''
                 });
@@ -1441,8 +1496,22 @@
 
         document.getElementById('lms-course-category').innerText = prod.categoria || 'Formação VIP';
         document.getElementById('lms-course-title').innerText = prod.titulo || 'Curso VIP';
+
         const fullBtn = document.getElementById('lms-download-full-course-btn');
-        if (fullBtn) fullBtn.style.display = (prod.linkCursoCompleto || prod.linkDownload) ? 'inline-flex' : 'none';
+        const hasFullLink = Boolean(String(prod.linkCursoCompleto || prod.linkDownload || '').trim());
+        if (fullBtn) {
+            fullBtn.style.display = 'inline-flex';
+            fullBtn.disabled = !hasFullLink;
+            fullBtn.style.opacity = hasFullLink ? '1' : '0.45';
+            fullBtn.style.cursor = hasFullLink ? 'pointer' : 'not-allowed';
+            fullBtn.title = hasFullLink ? 'Baixar curso completo' : 'Link do curso completo indisponível no momento';
+        }
+
+        const hasDrumkits = renderFormationMaterialsGroup('lms-drumkits-section', 'lms-drumkits-list', prod.materiaisDrumkits);
+        const hasProgramas = renderFormationMaterialsGroup('lms-programas-section', 'lms-programas-list', prod.materiaisProgramas);
+        const hasPlugins = renderFormationMaterialsGroup('lms-plugins-section', 'lms-plugins-list', prod.materiaisPlugins);
+        const matBox = document.getElementById('lms-formation-materials-box');
+        if (matBox) matBox.style.display = (hasDrumkits || hasProgramas || hasPlugins) ? 'flex' : 'none';
 
         renderLmsSidebarModules(prod);
         document.getElementById('course-modal').style.display = 'flex';
@@ -1455,19 +1524,26 @@
         document.getElementById('course-modal').style.display = 'none';
     }
 
+
     function navigateLesson(delta) {
         loadLessonByIndex(currentLessonIndex + delta);
     }
 
     function downloadCurrentVideo() {
         const lesson = activeCourseLessons[currentLessonIndex];
-        if (lesson && lesson.videoUrl) window.open(lesson.videoUrl, '_blank');
+        if (!lesson) return;
+        const link = String(lesson.downloadUrl || lesson.videoUrl || '').trim();
+        if (link) {
+            window.open(link, '_blank', 'noopener');
+        } else {
+            showToast('Link de download desta aula ainda não foi adicionado.', 'warning');
+        }
     }
 
     function downloadFullCourse() {
         if (!activeCourseProduct) return;
-        const link = activeCourseProduct.linkCursoCompleto || activeCourseProduct.linkDownload;
-        if (link) window.open(link, '_blank');
+        const link = String(activeCourseProduct.linkCursoCompleto || activeCourseProduct.linkDownload || '').trim();
+        if (link) window.open(link, '_blank', 'noopener');
         else showToast('Link do curso completo indisponível.', 'warning');
     }
 
@@ -2008,13 +2084,13 @@
                 `;
             });
         };
-
-        loadLessonByIndex = function(index) {
+loadLessonByIndex = function(index) {
             if (index < 0 || index >= activeCourseLessons.length) return;
 
             currentLessonIndex = index;
             const lesson = activeCourseLessons[index];
             const hasLink = Boolean(lesson.videoUrl && String(lesson.videoUrl).trim() !== '');
+            const hasDownload = Boolean(lesson.downloadUrl && String(lesson.downloadUrl).trim() !== '');
 
             const iframeEl = document.getElementById('lms-iframe-player');
             const lockedScreen = document.getElementById('lms-locked-lesson-screen');
@@ -2030,7 +2106,7 @@
                     iframeEl.style.display = 'none';
                 }
                 if (lockedScreen) lockedScreen.style.display = 'flex';
-                if (btnDownloadVideo) btnDownloadVideo.style.display = 'none';
+                if (btnDownloadVideo) btnDownloadVideo.style.display = hasDownload ? 'inline-flex' : 'none';
 
                 document.getElementById('lms-current-lesson-desc').innerText =
                     'Assista a aula anterior. Os links desta aula estão em atualização e estarão disponíveis dentro de alguns minutos.';
@@ -2042,7 +2118,7 @@
                     document.getElementById('lms-processing-screen').style.display = 'flex';
                     iframeEl.src = formatEmbedVideoUrl(lesson.videoUrl);
                 }
-                if (btnDownloadVideo) btnDownloadVideo.style.display = 'inline-flex';
+                if (btnDownloadVideo) btnDownloadVideo.style.display = (hasDownload || hasLink) ? 'inline-flex' : 'none';
                 document.getElementById('lms-current-lesson-desc').innerText = lesson.desc || 'Sem descrição adicional.';
             }
 
@@ -2060,7 +2136,6 @@
             const activeElem = document.getElementById(`lms-lesson-item-${index}`);
             if (activeElem) activeElem.classList.add('active');
         };
-
         // 7. INTEGRAÇÃO NA INICIALIZAÇÃO E TROCA DE ABAS
         const _origInitClientPortal = initClientPortal;
         initClientPortal = async function() {
