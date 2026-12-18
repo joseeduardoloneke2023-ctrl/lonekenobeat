@@ -13,20 +13,17 @@
     <!-- Font Awesome Icons 6.5.1 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <!-- SweetAlert2 CSS e JS -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-    <!-- Tesseract.js para leitura OCR de comprovativos em tempo real -->
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<!-- SweetAlert2 -->
+    <script defer src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <!-- Firebase SDK Compat v10.8.0 -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
 
-    <!-- Carregamento dos Depoimentos do arquivo depoimento.js localizado na raiz -->
-    <script src="../depoimento.js"></script>
+    <!-- Carregamento dos Depoimentos -->
+    <script defer src="../depoimento.js"></script>
 
     <style>
         :root {
@@ -456,6 +453,84 @@
             #navGreeting { display: none; }
             .payment-methods-grid { grid-template-columns: 1fr; }
         }
+
+      
+        /* BADGES E NOTIFICAÇÕES */
+        .notif-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            transition: var(--transition);
+        }
+        .notif-card.unread {
+            border-left: 4px solid var(--primary);
+            background: rgba(229, 9, 20, 0.08);
+        }
+        .notif-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        /* PROMOÇÃO 24H */
+        .promo-timer-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: linear-gradient(135deg, #E50914, #FF6B00);
+            color: #FFF;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 6px 12px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(229, 9, 20, 0.6);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 5;
+        }
+
+        /* TELA DE AULA BLOQUEADA (CADEADO) */
+        .lms-locked-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #181824 0%, #09090d 100%);
+            z-index: 15;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            gap: 14px;
+        }
+        .lms-locked-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(245, 158, 11, 0.15);
+            border: 2px solid var(--warning);
+            color: var(--warning);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.3);
+        }
+
     </style>
 </head>
 <body oncontextmenu="return false;" onkeydown="if(event.keyCode==123 || (event.ctrlKey && event.shiftKey && (event.keyCode==73 || event.keyCode==74)) || (event.ctrlKey && (event.keyCode==85 || event.keyCode==83))) return false;">
@@ -476,6 +551,7 @@
     <div class="app-container">
 
         <!-- TOP NAVBAR -->
+        <!-- TOP NAVBAR -->
         <header class="top-navbar">
             <button class="icon-btn" id="menuToggle" style="display:none;" onclick="toggleSidebar()">
                 <i class="fa-solid fa-bars"></i>
@@ -484,17 +560,22 @@
                 Portal VIP Loneke no Beat
             </div>
             <div class="nav-actions">
+                <button class="icon-btn" onclick="switchView('notifications')" title="Notificações e Novidades">
+                    <i class="fa-solid fa-bell" style="color:#38BDF8;"></i>
+                    <span class="cart-badge" id="top-notif-badge" style="display:none;">0</span>
+                </button>
                 <button class="icon-btn" onclick="openCartModal()" title="Ver Carrinho">
                     <i class="fa-solid fa-cart-shopping" style="color:#FFF;"></i>
                     <span class="cart-badge" id="cart-count-badge">0</span>
                 </button>
-                <button class="icon-btn" onclick="switchView('chat')">
+                <button class="icon-btn" onclick="switchView('chat')" title="Suporte Chat">
                     <i class="fa-solid fa-headset" style="color:var(--primary);"></i>
                 </button>
             </div>
         </header>
 
-        <!-- SIDEBAR -->
+
+<!-- SIDEBAR -->
         <aside id="sidebar">
             <div class="sidebar-scroll-content">
                 <div class="user-profile-box">
@@ -510,6 +591,14 @@
                 <div class="menu-label">Menu Principal</div>
                 <div class="menu-item active" onclick="switchView('unlocked-products', this)">
                     <i class="fa-solid fa-unlock-keyhole" style="color:var(--success);"></i> Produtos Comprados
+                </div>
+                <div class="menu-item" onclick="switchView('notifications', this)">
+                    <i class="fa-solid fa-bell" style="color:#38BDF8;"></i> Notificações
+                    <span id="sidebar-notif-badge" style="background:var(--primary); color:#FFF; font-weight:800; font-size:0.7rem; padding:2px 8px; border-radius:10px; margin-left:auto; display:none;">0</span>
+                </div>
+                <div class="menu-item" onclick="switchView('promo-24h', this)">
+                    <i class="fa-solid fa-fire-flame-curved" style="color:#FF6B00;"></i> Promoção 24h
+                    <span id="sidebar-promo-badge" style="background:#FF6B00; color:#FFF; font-weight:800; font-size:0.7rem; padding:2px 8px; border-radius:10px; margin-left:auto; display:none;">0</span>
                 </div>
                 <div class="menu-item" onclick="switchView('tutorials', this)">
                     <i class="fa-solid fa-circle-play" style="color:var(--info);"></i> Aulas de como usar o painel
@@ -557,13 +646,13 @@
                 <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom: 2rem;">Assista aos vídeos tutoriais passo a passo para aprender a navegar e utilizar a plataforma.</p>
                 
                 <div class="vertical-video-grid">
-                    <!-- VÍDEO 1: COMO COMPRAR UM PRODUTO (CLOUDINARY) -->
+                    <!-- VÍDEO 1: COMO COMPRAR UM PRODUTO -->
                     <div class="vertical-video-card">
                         <div class="vertical-video-wrapper">
-                            <iframe src="https://player.cloudinary.com/embed/?cloud_name=lel7b08p&public_id=COMO_COMPRAR_UM_PRODUTO" 
+                            <iframe data-src="https://player.cloudinary.com/embed/?cloud_name=lel7b08p&public_id=COMO_COMPRAR_UM_PRODUTO" 
+                                    loading="lazy"
                                     allow="autoplay; fullscreen; encrypted-media; picture-in-picture" 
-                                    allowfullscreen 
-                                    frameborder="0"></iframe>
+                                    allowfullscreen></iframe>
                         </div>
                         <div class="vertical-video-body">
                             <span style="font-size:0.72rem; color:var(--info); font-weight:800; text-transform:uppercase;"><i class="fa-solid fa-play"></i> Tutorial 1</span>
@@ -571,13 +660,13 @@
                         </div>
                     </div>
 
-                    <!-- VÍDEO 2: COMO RECUPERAR A SENHA DA SUA CONTA (YOUTUBE SHORTS) -->
+                    <!-- VÍDEO 2: COMO RECUPERAR A SENHA -->
                     <div class="vertical-video-card">
                         <div class="vertical-video-wrapper">
-                            <iframe src="https://www.youtube.com/embed/Ei7sOyLvpXI" 
+                            <iframe data-src="https://www.youtube.com/embed/Ei7sOyLvpXI" 
+                                    loading="lazy"
                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                                    allowfullscreen 
-                                    frameborder="0"></iframe>
+                                    allowfullscreen></iframe>
                         </div>
                         <div class="vertical-video-body">
                             <span style="font-size:0.72rem; color:var(--info); font-weight:800; text-transform:uppercase;"><i class="fa-solid fa-play"></i> Tutorial 2</span>
@@ -585,13 +674,13 @@
                         </div>
                     </div>
 
-                    <!-- VÍDEO 3: COMO ME ENVIAR MENSAGEM E EDITAR O SEU PERFIL (YOUTUBE SHORTS) -->
+                    <!-- VÍDEO 3: COMO ENVIAR MENSAGEM E EDITAR PERFIL -->
                     <div class="vertical-video-card">
                         <div class="vertical-video-wrapper">
-                            <iframe src="https://www.youtube.com/embed/napq2MZK0Hs" 
+                            <iframe data-src="https://www.youtube.com/embed/napq2MZK0Hs" 
+                                    loading="lazy"
                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                                    allowfullscreen 
-                                    frameborder="0"></iframe>
+                                    allowfullscreen></iframe>
                         </div>
                         <div class="vertical-video-body">
                             <span style="font-size:0.72rem; color:var(--info); font-weight:800; text-transform:uppercase;"><i class="fa-solid fa-play"></i> Tutorial 3</span>
@@ -599,13 +688,13 @@
                         </div>
                     </div>
 
-                    <!-- VÍDEO 4: COMO BAIXAR OS PRODUTOS COMPRADOS (YOUTUBE SHORTS) -->
+                    <!-- VÍDEO 4: COMO BAIXAR OS PRODUTOS COMPRADOS -->
                     <div class="vertical-video-card">
                         <div class="vertical-video-wrapper">
-                            <iframe src="https://www.youtube.com/embed/pvtoCBUzVL4" 
+                            <iframe data-src="https://www.youtube.com/embed/pvtoCBUzVL4" 
+                                    loading="lazy"
                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                                    allowfullscreen 
-                                    frameborder="0"></iframe>
+                                    allowfullscreen></iframe>
                         </div>
                         <div class="vertical-video-body">
                             <span style="font-size:0.72rem; color:var(--info); font-weight:800; text-transform:uppercase;"><i class="fa-solid fa-play"></i> Tutorial 4</span>
@@ -725,6 +814,37 @@
                         <button class="btn-action btn-primary" onclick="sendClientMessage()" style="width:auto; padding:0 24px;"><i class="fa-solid fa-paper-plane"></i> Enviar</button>
                     </div>
                 </div>
+            </section>
+
+            <!-- NOVA SEÇÃO: NOTIFICAÇÕES -->
+            <section id="view-notifications" class="panel-view">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+                    <div>
+                        <h2 class="view-title"><i class="fa-solid fa-bell" style="color:#38BDF8;"></i> Central de Notificações</h2>
+                        <p style="color:var(--text-muted); font-size:0.95rem;">Novos produtos cadastrados, links atualizados dos seus produtos, serviços disponíveis e avisos.</p>
+                    </div>
+                    <button class="btn-action btn-secondary" style="width:auto;" onclick="markAllNotificationsRead()">
+                        <i class="fa-solid fa-check-double"></i> Marcar todas como lidas
+                    </button>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:1.5rem;">
+                    <button class="btn-action btn-primary" style="width:auto;" onclick="filterNotifications('all', this)">Todas</button>
+                    <button class="btn-action btn-secondary" style="width:auto;" onclick="filterNotifications('new_product', this)">Novos Produtos</button>
+                    <button class="btn-action btn-secondary" style="width:auto;" onclick="filterNotifications('link_updated', this)">Links Atualizados</button>
+                    <button class="btn-action btn-secondary" style="width:auto;" onclick="filterNotifications('service', this)">Serviços & Novidades</button>
+                </div>
+
+                <div id="notifications-list-container" style="display:flex; flex-direction:column; gap:12px;">
+                    <p style="color:var(--text-muted); text-align:center; padding:2rem;">Carregando notificações...</p>
+                </div>
+            </section>
+
+            <!-- NOVA SEÇÃO: PROMOÇÃO 24H -->
+            <section id="view-promo-24h" class="panel-view">
+                <h2 class="view-title"><i class="fa-solid fa-fire-flame-curved" style="color:#FF6B00;"></i> Promoção Relâmpago 24h</h2>
+                <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom: 2rem;">Aproveite descontos exclusivos por tempo limitado. Assim que o cronómetro zerar, a oferta expira automaticamente!</p>
+                <div class="products-grid" id="promo-24h-products-list"></div>
             </section>
 
         </main>
@@ -861,6 +981,22 @@
 
                     <div class="lms-video-wrapper">
                         <iframe id="lms-iframe-player" allowfullscreen onload="hideLmsProcessing()"></iframe>
+
+                        <!-- TELA DE CADEADO QUANDO A AULA NÃO TEM LINK -->
+                        <div id="lms-locked-lesson-screen" class="lms-locked-overlay">
+                            <div class="lms-locked-icon">
+                                <i class="fa-solid fa-lock"></i>
+                            </div>
+                            <h3 style="font-family:'Montserrat',sans-serif; font-size:1.25rem; font-weight:800; color:#FFF;">
+                                Aula Bloqueada / Em Atualização
+                            </h3>
+                            <p style="font-size:0.92rem; color:var(--text-muted); max-width:460px; line-height:1.5;">
+                                Assista a aula anterior. Os links desta aula estão em atualização e estarão disponíveis dentro de alguns minutos.
+                            </p>
+                            <button type="button" class="btn-action btn-secondary" style="width:auto; margin-top:8px;" onclick="navigateLesson(-1)">
+                                <i class="fa-solid fa-arrow-left"></i> Voltar para a Aula Anterior
+                            </button>
+                        </div>
                     </div>
 
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem; flex-wrap:wrap; gap:10px;">
@@ -896,157 +1032,774 @@
             </div>
         </div>
     </div>
-
-    <!-- SCRIPT PRINCIPAL INTEGRAÇÃO LONEKE VIP -->
-    <script>
-        function forceDismissPreloader() {
-            const preloader = document.getElementById('preloader');
-            if (preloader) {
-                preloader.classList.add('fade-out');
-                setTimeout(() => { preloader.style.display = 'none'; }, 150);
-            }
-        }
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyAccxyuNdi_E9Dpz0YPnWZwRC6mBU0AcVo",
+<script>
+    // =========================================================
+    // CONFIGURAÇÃO DO FIREBASE (COLE AS CHAVES DO SEU PROJETO)
+    // =========================================================
+    const firebaseConfig = {
+        apiKey: "AIzaSyAccxyuNdi_E9Dpz0YPnWZwRC6mBU0AcVo",
             authDomain: "loneke-site-oficial.firebaseapp.com",
             projectId: "loneke-site-oficial",
             storageBucket: "loneke-site-oficial.firebasestorage.app",
             messagingSenderId: "716824234386",
             appId: "1:716824234386:web:9bd3a8359ba388eb0dd94b",
             measurementId: "G-MGJJPNDTM0"
-        };
+    };
 
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
+    let db = null;
+    let auth = null;
+    let storage = null;
+    let currentUser = null;
+    let currentUserData = {};
+    let allProductsCache = [];
+    let userUnlockedProductIds = new Set();
+    let shoppingCart = JSON.parse(localStorage.getItem('loneke_cart') || '[]');
+    let selectedPaymentMethod = 'transfer';
+    let currentCheckoutItems = [];
+    let currentCheckoutTotal = 0;
+    let extractedOcrText = '';
+    let activeCourseProduct = null;
+    let activeCourseLessons = [];
+    let currentLessonIndex = 0;
+
+    function hidePreloader() {
+        const preloader = document.getElementById('preloader');
+        if (preloader) preloader.classList.add('fade-out');
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsArg(str) {
+        return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function formatPrice(kz) {
+        const val = Number(kz || 0);
+        const usd = (val / 915).toFixed(2);
+        return `${val.toLocaleString('pt-AO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Kz ($${usd} USD)`;
+    }
+
+    function showToast(msg, type = 'info', title = '') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const icons = { success: 'fa-circle-check', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' };
+        const titles = { success: 'Sucesso', warning: 'Atenção', info: 'Informação' };
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.innerHTML = `
+            <i class="fa-solid ${icons[type] || icons.info} toast-icon"></i>
+            <div class="toast-content">
+                <div class="toast-title">${escapeHtml(title || titles[type] || 'Aviso')}</div>
+                <div class="toast-msg">${escapeHtml(msg)}</div>
+            </div>
+        `;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.classList.add('toast-out');
+            setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    }
+
+    function toggleSidebar(force) {
+        const sidebar = document.getElementById('sidebar');
+        if (!sidebar) return;
+        if (typeof force === 'boolean') sidebar.classList.toggle('open', force);
+        else sidebar.classList.toggle('open');
+    }
+
+    function switchView(tabId, menuElement) {
+        document.querySelectorAll('.panel-view').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById('view-' + tabId);
+        if (target) target.classList.add('active');
+
+        document.querySelectorAll('#sidebar .menu-item').forEach(el => el.classList.remove('active'));
+        if (menuElement) {
+            menuElement.classList.add('active');
+        } else {
+            const match = document.querySelector(`#sidebar .menu-item[onclick*="'${tabId}'"]`);
+            if (match) match.classList.add('active');
         }
-        const db = firebase.firestore();
-        const auth = firebase.auth();
-        const storage = firebase.storage();
+
+        if (tabId === 'tutorials') {
+            document.querySelectorAll('#view-tutorials iframe[data-src]').forEach(iframe => {
+                if (!iframe.src) iframe.src = iframe.getAttribute('data-src');
+            });
+        }
+
+        if (window.innerWidth <= 1024) toggleSidebar(false);
+    }
+
+    // =========================================================
+    // RENDERIZAÇÃO DE PRODUTOS (COMPRADOS, BÓNUS, DISPONÍVEIS)
+    // =========================================================
+    function createProductCardHTML(p, isUnlocked) {
+        const thumb = p.imagem || p.imageUrl || p.capa || 'https://via.placeholder.com/300x180';
+        const pTitle = p.titulo || p.title || p.nome || 'Produto VIP';
+        const price = Number(p.precoAtual ?? p.price ?? p.preco ?? 0);
+        const safeId = escapeJsArg(p.id || p.product_id);
+        const catLower = String(p.categoria || '').toLowerCase();
+        const isCourse = catLower.includes('curso') || (p.modulos && p.modulos.length > 0);
+
+        const actionBtn = isUnlocked
+            ? (isCourse
+                ? `<button type="button" class="btn-action btn-success" onclick="openCoursePlayer('${safeId}')"><i class="fa-solid fa-graduation-cap"></i> Aceder Curso</button>`
+                : `<button type="button" class="btn-action btn-success" onclick="downloadProductFile('${safeId}')"><i class="fa-solid fa-cloud-arrow-down"></i> Baixar Conteúdo</button>`)
+            : `<button type="button" class="btn-action btn-primary" onclick="openClientCheckoutModal(['${safeId}'])"><i class="fa-solid fa-bolt"></i> Comprar (${formatPrice(price)})</button>`;
+
+        return `
+            <div class="product-card">
+                <div class="product-thumb-container"><img src="${escapeHtml(thumb)}" class="product-thumb" alt="${escapeHtml(pTitle)}"></div>
+                <div class="product-body">
+                    <span style="font-size:0.72rem; color:var(--primary); font-weight:800; text-transform:uppercase;">${escapeHtml(p.categoria || 'VIP')}</span>
+                    <h4 class="product-title">${escapeHtml(pTitle)}</h4>
+                    <p class="product-desc">${escapeHtml(p.descricao || '')}</p>
+                    <div style="margin-top:auto; padding-top:10px;">${actionBtn}</div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderAllProductsViews() {
+        const unlockedGrid = document.getElementById('unlocked-products-list');
+        const bonusGrid = document.getElementById('bonus-products-list');
+        const lockedGrid = document.getElementById('locked-products-list');
+        if (!unlockedGrid || !bonusGrid || !lockedGrid) return;
+
+        unlockedGrid.innerHTML = '';
+        bonusGrid.innerHTML = '';
+        lockedGrid.innerHTML = '';
+
+        let unlockedCount = 0;
+        let bonusCount = 0;
+        let lockedCount = 0;
+
+        allProductsCache.forEach(p => {
+            const strId = String(p.id || p.product_id);
+            const catLower = String(p.categoria || '').toLowerCase();
+            const isBonus = catLower.includes('bonus') || catLower.includes('bónus') || Number(p.precoAtual ?? 0) === 0;
+            const isUnlocked = userUnlockedProductIds.has(strId);
+
+            if (isUnlocked) {
+                unlockedGrid.innerHTML += createProductCardHTML(p, true);
+                unlockedCount++;
+            } else if (isBonus) {
+                bonusGrid.innerHTML += createProductCardHTML(p, true);
+                bonusCount++;
+            } else {
+                lockedGrid.innerHTML += createProductCardHTML(p, false);
+                lockedCount++;
+            }
+        });
+
+        if (unlockedCount === 0) {
+            unlockedGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem; background:var(--bg-card); border:1px dashed var(--border-color); border-radius:var(--radius-lg);"><p style="color:var(--text-muted);">Ainda não possui produtos desbloqueados. Explore a aba <strong>Produtos para Compra</strong>!</p></div>`;
+        }
+        if (bonusCount === 0) {
+            bonusGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem; background:var(--bg-card); border:1px dashed var(--border-color); border-radius:var(--radius-lg);"><p style="color:var(--text-muted);">Nenhum bónus disponível no momento.</p></div>`;
+        }
+        if (lockedCount === 0) {
+            lockedGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem; background:var(--bg-card); border:1px dashed var(--border-color); border-radius:var(--radius-lg);"><p style="color:var(--text-muted);">Todos os produtos já estão na sua conta!</p></div>`;
+        }
+    }
+
+    // =========================================================
+    // CARRINHO & CHECKOUT COM OCR SOB DEMANDA
+    // =========================================================
+    function saveCart() {
+        localStorage.setItem('loneke_cart', JSON.stringify(shoppingCart));
+        updateCartUI();
+    }
+
+    function addToCart(productId) {
+        const prod = allProductsCache.find(p => String(p.id || p.product_id) === String(productId));
+        if (!prod) return;
+        if (shoppingCart.some(i => String(i.id || i.product_id) === String(productId))) {
+            showToast('Este produto já está no seu carrinho.', 'info');
+            return;
+        }
+        shoppingCart.push(prod);
+        saveCart();
+        showToast('Produto adicionado ao carrinho!', 'success');
+    }
+
+    function removeFromCart(productId) {
+        shoppingCart = shoppingCart.filter(i => String(i.id || i.product_id) !== String(productId));
+        saveCart();
+    }
+
+    function clearCart() {
+        shoppingCart = [];
+        saveCart();
+    }
+
+    function updateCartUI() {
+        const badge = document.getElementById('cart-count-badge');
+        if (badge) badge.innerText = shoppingCart.length;
+    }
+
+    function openCartModal() {
+        updateCartUI();
+        document.getElementById('cart-modal').style.display = 'flex';
+    }
+
+    function closeCartModal() {
+        document.getElementById('cart-modal').style.display = 'none';
+    }
+
+    function proceedToCheckoutFromCart() {
+        if (shoppingCart.length === 0) {
+            showToast('Seu carrinho está vazio.', 'warning');
+            return;
+        }
+        closeCartModal();
+        openClientCheckoutModal(shoppingCart.map(i => String(i.id || i.product_id)));
+    }
+
+    function openClientCheckoutModal(productInput) {
+        const ids = Array.isArray(productInput) ? productInput.map(String) : [String(productInput)];
+        currentCheckoutItems = allProductsCache.filter(p => ids.includes(String(p.id || p.product_id)));
+        if (currentCheckoutItems.length === 0) return;
+
+        let subtotal = 0;
+        const summaryBox = document.getElementById('chk-summary-box');
+        summaryBox.innerHTML = currentCheckoutItems.map(item => {
+            const price = Number(item.precoAtual ?? item.price ?? 0);
+            subtotal += price;
+            return `<div style="display:flex; justify-content:space-between; font-size:0.85rem;"><span>${escapeHtml(item.titulo || 'Produto VIP')}</span><strong style="color:var(--success);">${formatPrice(price)}</strong></div>`;
+        }).join('');
+
+        const hasDiscount = currentCheckoutItems.length >= 2;
+        currentCheckoutTotal = hasDiscount ? subtotal * 0.90 : subtotal;
+        if (hasDiscount) {
+            summaryBox.innerHTML += `<div style="font-size:0.78rem; color:var(--success); border-top:1px dashed var(--border-color); padding-top:6px;">Desconto de 10% aplicado!</div>`;
+        }
+        summaryBox.innerHTML += `<div style="display:flex; justify-content:space-between; font-size:1rem; font-weight:800; border-top:1px solid var(--border-color); padding-top:8px;"><span>Total a Pagar:</span><span style="color:var(--success);">${formatPrice(currentCheckoutTotal)}</span></div>`;
+
+        extractedOcrText = '';
+        document.getElementById('chk-file-input').value = '';
+        document.getElementById('chk-upload-status').innerText = 'Clique para anexar imagem do comprovativo';
+        document.getElementById('chk-ocr-progress').innerText = 'O sistema analisará os dados automaticamente';
+        document.getElementById('client-checkout-modal').style.display = 'flex';
+    }
+
+    function closeClientCheckoutModal() {
+        document.getElementById('client-checkout-modal').style.display = 'none';
+    }
+
+    function selectClientPaymentMethod(method) {
+        selectedPaymentMethod = method;
+        document.getElementById('chk-method-transfer').classList.toggle('active', method === 'transfer');
+        document.getElementById('chk-method-wise').classList.toggle('active', method === 'wise');
+        document.getElementById('chk-panel-transfer').style.display = method === 'transfer' ? 'block' : 'none';
+        document.getElementById('chk-panel-wise').style.display = method === 'wise' ? 'block' : 'none';
+    }
+
+    function ensureTesseractLoaded() {
+        if (window.Tesseract) return Promise.resolve();
+        return new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+        });
+    }
+
+    async function handleClientReceiptUpload(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const statusEl = document.getElementById('chk-upload-status');
+        const progEl = document.getElementById('chk-ocr-progress');
+        statusEl.innerText = `Ficheiro anexado: ${file.name}`;
+        progEl.innerText = 'A carregar leitor OCR e analisar comprovativo...';
 
         try {
-            db.enablePersistence({ synchronizeTabs: true }).catch(err => console.warn("Persistence:", err.code));
-        } catch(e){}
+            await ensureTesseractLoaded();
+            const res = await Tesseract.recognize(file, 'por');
+            extractedOcrText = (res && res.data && res.data.text) ? res.data.text.trim() : '';
+            progEl.innerText = 'Comprovativo lido com sucesso!';
+        } catch (err) {
+            progEl.innerText = 'Comprovativo anexado (pronto para envio).';
+        }
+    }
 
-        let currentUser = null;
-        let userUnlockedProductIds = new Set();
-        let allProductsCache = [];
-        let shoppingCart = [];
-        let unsubscribeChat = null;
-
-        let activeCourseLessons = [];
-        let currentLessonIndex = 0;
-        let activeCourseId = null;
-        let activeCourseProduct = null;
-        let activeModulesList = [];
-
-        let selectedCheckoutProducts = [];
-        let selectedCheckoutMethod = 'transfer';
-        let selectedReceiptBase64 = null;
-        let selectedReceiptFile = null;
-        let parsedReceiptData = null;
-
-        // TAXA DE CÂMBIO DEFINIDA: 500 Kz = 1 USD
-        const EXCHANGE_RATE_KZ_TO_USD = 500;
-
-        function formatPrice(priceInKz) {
-            const kz = Number(priceInKz || 0);
-            if (kz <= 0) return 'Gratuito';
-            const usd = (kz / EXCHANGE_RATE_KZ_TO_USD).toFixed(2);
-            return `${kz.toLocaleString('pt-AO')} Kz ($${usd} USD)`;
+    async function submitClientCheckout() {
+        if (!db || currentCheckoutItems.length === 0) return;
+        const fileInput = document.getElementById('chk-file-input');
+        if (!fileInput.files || fileInput.files.length === 0) {
+            showToast('Por favor, anexe a imagem do comprovativo primeiro.', 'warning');
+            return;
         }
 
-        function escapeJsArg(str) {
-            if (!str) return '';
-            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\r/g, '');
+        const btn = document.getElementById('btn-submit-client-checkout');
+        btn.disabled = true;
+        try {
+            await db.collection('pedidos').add({
+                userId: currentUser ? currentUser.uid : 'guest',
+                userEmail: currentUser ? currentUser.email : '',
+                userName: currentUserData.name || currentUserData.nome || (currentUser ? currentUser.email : 'Cliente VIP'),
+                whatsapp: currentUserData.whatsapp || '',
+                produtos: currentCheckoutItems.map(i => ({ id: i.id, titulo: i.titulo })),
+                productIds: currentCheckoutItems.map(i => String(i.id || i.product_id)),
+                metodo: selectedPaymentMethod === 'wise' ? 'Wise Transfer' : 'Transferência BAI',
+                valor: currentCheckoutTotal,
+                ocrText: extractedOcrText,
+                status: 'pendente',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            clearCart();
+            closeClientCheckoutModal();
+            showToast('Comprovativo enviado! Aguarde a confirmação para liberação.', 'success', 'Pedido Registado');
+        } catch (err) {
+            showToast('Erro ao enviar pedido. Tente novamente.', 'warning');
+        } finally {
+            btn.disabled = false;
         }
+    }
 
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    // =========================================================
+    // PLAYER DE CURSOS, VÍDEO DEMO E DOWNLOADS
+    // =========================================================
+    function formatEmbedVideoUrl(url) {
+        const raw = String(url || '').trim();
+        if (!raw) return '';
+        const ytMatch = raw.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+        if (ytMatch && ytMatch[1]) return `https://www.youtube.com/embed/${ytMatch[1]}`;
+        return raw;
+    }
+
+    function openDemoVideoModal(productId) {
+        const prod = allProductsCache.find(p => String(p.id || p.product_id) === String(productId));
+        if (!prod) return;
+        const url = formatEmbedVideoUrl(prod.videoLink || prod.video || prod.videoDemo);
+        if (!url) return;
+        document.getElementById('demo-video-title').innerText = prod.titulo || 'Vídeo Demo';
+        document.getElementById('demo-video-iframe').src = url;
+        document.getElementById('demo-video-modal').style.display = 'flex';
+    }
+
+    function closeDemoVideoModal() {
+        document.getElementById('demo-video-iframe').src = '';
+        document.getElementById('demo-video-modal').style.display = 'none';
+    }
+
+    function hideLmsProcessing() {
+        const el = document.getElementById('lms-processing-screen');
+        if (el) el.style.display = 'none';
+    }
+
+    function renderLmsSidebarModules(prod) {
+        const container = document.getElementById('lms-modules-container');
+        if (!container) return;
+        container.innerHTML = '';
+        const modules = prod.modulos || [];
+        document.getElementById('lms-total-modules').innerText = `${modules.length} Módulo(s)`;
+        let idx = 0;
+        modules.forEach((mod, mIdx) => {
+            let lessonsHtml = '';
+            (mod.aulas || []).forEach(aula => {
+                const cIdx = idx++;
+                lessonsHtml += `<div class="lms-lesson-item" id="lms-lesson-item-${cIdx}" onclick="loadLessonByIndex(${cIdx})"><i class="fa-solid fa-circle-play"></i><span>${escapeHtml(aula.titulo || 'Aula ' + (cIdx + 1))}</span></div>`;
+            });
+            container.innerHTML += `<div class="lms-module-card"><div class="lms-module-title">${escapeHtml(mod.nome || 'Módulo ' + (mIdx + 1))}</div>${lessonsHtml}</div>`;
+        });
+    }
+
+    function loadLessonByIndex(index) {
+        if (index < 0 || index >= activeCourseLessons.length) return;
+        currentLessonIndex = index;
+        const lesson = activeCourseLessons[index];
+        document.getElementById('lms-current-lesson-title').innerText = `${lesson.moduleName} - ${lesson.title}`;
+        document.getElementById('lms-lesson-counter').innerText = `Aula ${index + 1} de ${activeCourseLessons.length}`;
+        document.getElementById('lms-iframe-player').src = formatEmbedVideoUrl(lesson.videoUrl);
+    }
+
+    function openCoursePlayer(productId) {
+        const prod = allProductsCache.find(p => String(p.id || p.product_id) === String(productId));
+        if (!prod) return;
+        activeCourseProduct = prod;
+        activeCourseLessons = [];
+        (prod.modulos || []).forEach((mod, mIdx) => {
+            const modName = mod.nome || mod.titulo || `Módulo ${mIdx + 1}`;
+            (mod.aulas || []).forEach((aula, aIdx) => {
+                activeCourseLessons.push({
+                    moduleName: modName,
+                    title: aula.titulo || aula.nome || `Aula ${aIdx + 1}`,
+                    videoUrl: aula.videoUrl || aula.url || aula.video || '',
+                    materialUrl: aula.materialUrl || '',
+                    desc: aula.descricao || ''
+                });
+            });
+        });
+
+        document.getElementById('lms-course-category').innerText = prod.categoria || 'Formação VIP';
+        document.getElementById('lms-course-title').innerText = prod.titulo || 'Curso VIP';
+        const fullBtn = document.getElementById('lms-download-full-course-btn');
+        if (fullBtn) fullBtn.style.display = (prod.linkCursoCompleto || prod.linkDownload) ? 'inline-flex' : 'none';
+
+        renderLmsSidebarModules(prod);
+        document.getElementById('course-modal').style.display = 'flex';
+        if (activeCourseLessons.length > 0) loadLessonByIndex(0);
+        else hideLmsProcessing();
+    }
+
+    function closeCourseModal() {
+        document.getElementById('lms-iframe-player').src = '';
+        document.getElementById('course-modal').style.display = 'none';
+    }
+
+    function navigateLesson(delta) {
+        loadLessonByIndex(currentLessonIndex + delta);
+    }
+
+    function downloadCurrentVideo() {
+        const lesson = activeCourseLessons[currentLessonIndex];
+        if (lesson && lesson.videoUrl) window.open(lesson.videoUrl, '_blank');
+    }
+
+    function downloadFullCourse() {
+        if (!activeCourseProduct) return;
+        const link = activeCourseProduct.linkCursoCompleto || activeCourseProduct.linkDownload;
+        if (link) window.open(link, '_blank');
+        else showToast('Link do curso completo indisponível.', 'warning');
+    }
+
+    function downloadProductFile(productId) {
+        const prod = allProductsCache.find(p => String(p.id || p.product_id) === String(productId));
+        if (!prod) return;
+        const link = prod.linkDownload || prod.linkCursoCompleto || prod.linkMaterial;
+        if (link) window.open(link, '_blank');
+        else showToast('Link de download ainda não configurado.', 'warning');
+    }
+
+    // =========================================================
+    // PERFIL, SENHA, DEPOIMENTOS E CHAT
+    // =========================================================
+    function updateProfileAvatarPreview() {
+        const url = document.getElementById('prof-photo-url').value.trim();
+        const html = url ? `<img src="${escapeHtml(url)}" style="width:100%; height:100%; object-fit:cover;">` : `<i class="fa-solid fa-user"></i>`;
+        document.getElementById('profile-preview-avatar').innerHTML = html;
+        document.getElementById('sidebar-avatar-container').innerHTML = html;
+    }
+
+    function handleProfilePhotoUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            document.getElementById('prof-photo-url').value = e.target.result;
+            updateProfileAvatarPreview();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    async function saveProfile(event) {
+        event.preventDefault();
+        if (!currentUser || !db) return;
+        const name = document.getElementById('prof-name').value.trim();
+        const whatsapp = document.getElementById('prof-whatsapp').value.trim();
+        const country = document.getElementById('prof-country').value.trim();
+        const photoUrl = document.getElementById('prof-photo-url').value.trim();
+
+        await db.collection('users').doc(currentUser.uid).set({ name, whatsapp, country, photoUrl }, { merge: true });
+        document.getElementById('sidebar-user-name').innerText = name || currentUser.email;
+        showToast('Perfil atualizado com sucesso!', 'success');
+    }
+
+    async function changeUserPassword(event) {
+        event.preventDefault();
+        if (!currentUser) return;
+        const curr = document.getElementById('pass-current').value;
+        const next = document.getElementById('pass-new').value;
+        const conf = document.getElementById('pass-confirm').value;
+        if (next !== conf) {
+            showToast('A nova senha e a confirmação não coincidem.', 'warning');
+            return;
         }
+        try {
+            const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, curr);
+            await currentUser.reauthenticateWithCredential(cred);
+            await currentUser.updatePassword(next);
+            event.target.reset();
+            showToast('Senha atualizada com sucesso!', 'success');
+        } catch (err) {
+            showToast('Senha atual incorreta ou erro ao atualizar.', 'warning');
+        }
+    }
 
-        function showToast(message, type = 'info', title = '') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            toast.className = `toast toast-${type}`;
-            const icons = { success: 'fa-circle-check', info: 'fa-circle-info', warning: 'fa-triangle-exclamation' };
-            const titles = { success: 'Sucesso', info: 'Informação', warning: 'Atenção' };
-
-            toast.innerHTML = `
-                <i class="fa-solid ${icons[type] || 'fa-circle-info'} toast-icon"></i>
-                <div class="toast-content">
-                    <div class="toast-title">${title || titles[type] || 'Notificação'}</div>
-                    <div class="toast-msg">${escapeHtml(message)}</div>
+    function renderTestimonials() {
+        const listEl = document.getElementById('testimonials-list');
+        if (!listEl) return;
+        const items = window.depoimentos || (typeof depoimentos !== 'undefined' ? depoimentos : []);
+        if (!Array.isArray(items) || items.length === 0) {
+            listEl.innerHTML = `<p style="color:var(--text-muted);">Nenhum depoimento carregado no momento.</p>`;
+            return;
+        }
+        listEl.innerHTML = items.map((d, i) => `
+            <div class="vertical-video-card">
+                <div class="vertical-video-wrapper">
+                    <iframe src="${escapeHtml(formatEmbedVideoUrl(d.videoUrl || d.url || d.link || ''))}" loading="lazy" allowfullscreen></iframe>
                 </div>
-            `;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.classList.add('toast-out');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
+                <div class="vertical-video-body">
+                    <h4 class="vertical-video-title">${escapeHtml(d.nome || d.titulo || 'Cliente VIP #' + (i + 1))}</h4>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function listenClientChat() {
+        if (!currentUser || !db) return;
+        db.collection('chats').doc(currentUser.uid).collection('messages').orderBy('createdAt', 'asc').onSnapshot(snap => {
+            const box = document.getElementById('client-chat-messages');
+            if (!box) return;
+            box.innerHTML = snap.empty ? `<p style="color:var(--text-muted); text-align:center; margin:auto;">Envie uma mensagem para falar com o suporte.</p>` : '';
+            snap.forEach(doc => {
+                const m = doc.data();
+                const isClient = m.sender !== 'admin';
+                box.innerHTML += `<div style="align-self:${isClient ? 'flex-end' : 'flex-start'}; background:${isClient ? 'var(--primary)' : 'rgba(255,255,255,0.08)'}; padding:10px 14px; border-radius:12px; max-width:75%; font-size:0.85rem;">${escapeHtml(m.text || m.message || '')}</div>`;
+            });
+            box.scrollTop = box.scrollHeight;
+        });
+    }
+
+    async function sendClientMessage() {
+        const input = document.getElementById('client-chat-input');
+        const text = input.value.trim();
+        if (!text || !currentUser || !db) return;
+        input.value = '';
+        await db.collection('chats').doc(currentUser.uid).set({
+            userEmail: currentUser.email,
+            userName: currentUserData.name || currentUser.email,
+            lastMessage: text,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        await db.collection('chats').doc(currentUser.uid).collection('messages').add({
+            sender: 'client',
+            text,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+    }
+
+    function logoutUser() {
+        if (auth) auth.signOut().finally(() => { window.location.href = 'login.html'; });
+        else window.location.href = 'login.html';
+    }
+
+    // =========================================================
+    // INICIALIZAÇÃO RÁPIDA DO PORTAL DO CLIENTE
+    // =========================================================
+    async function initClientPortal() {
+        setTimeout(hidePreloader, 800);
+        try {
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            auth = firebase.auth();
+            storage = firebase.storage();
+            db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+
+            updateCartUI();
+            renderTestimonials();
+
+            const prodSnap = await db.collection('produtos').get();
+            allProductsCache = prodSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+            auth.onAuthStateChanged(async user => {
+                currentUser = user;
+                if (user) {
+                    const uDoc = await db.collection('users').doc(user.uid).get();
+                    currentUserData = uDoc.exists ? uDoc.data() : {};
+                    const unlocked = Array.isArray(currentUserData.unlockedProducts) ? currentUserData.unlockedProducts.map(String) : [];
+                    userUnlockedProductIds = new Set(unlocked);
+
+                    const displayName = currentUserData.name || currentUserData.nome || user.displayName || user.email;
+                    document.getElementById('sidebar-user-name').innerText = displayName;
+                    document.getElementById('prof-name').value = displayName;
+                    document.getElementById('prof-email').value = user.email || '';
+                    document.getElementById('prof-whatsapp').value = currentUserData.whatsapp || '';
+                    document.getElementById('prof-country').value = currentUserData.country || '';
+                    if (currentUserData.photoUrl) {
+                        document.getElementById('prof-photo-url').value = currentUserData.photoUrl;
+                        updateProfileAvatarPreview();
+                    }
+                    listenClientChat();
+                } else {
+                    document.getElementById('sidebar-user-name').innerText = 'Visitante VIP';
+                }
+                renderAllProductsViews();
+                hidePreloader();
+            });
+        } catch (err) {
+            console.error('Erro ao iniciar portal:', err);
+            hidePreloader();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initClientPortal();
+    });
+</script>
+    <!-- SCRIPT PRINCIPAL INTEGRAÇÃO LONEKE VIP -->
+<script>
+        let allNotificationsCache = [];
+        let currentNotifFilter = 'all';
+        let promoIntervalId = null;
+
+        // 1. VERIFICAÇÃO DE PROMOÇÃO 24H ATIVA E PREÇO EFETIVO
+        function isPromo24hActive(prod) {
+            if (!prod || !prod.promo24hActive || !prod.promo24hExpiresAt) return false;
+            const expiresMs = typeof prod.promo24hExpiresAt === 'number'
+                ? prod.promo24hExpiresAt
+                : (prod.promo24hExpiresAt.seconds ? prod.promo24hExpiresAt.seconds * 1000 : Date.parse(prod.promo24hExpiresAt));
+            return expiresMs > Date.now() && Number(prod.promo24hPrice || 0) > 0;
         }
 
-        /* RENDERIZAÇÃO DOS DEPOIMENTOS EM VÍDEO (VERTICAL 9:16) */
-        function renderTestimonialsView() {
-            const container = document.getElementById('testimonials-list');
-            if (!container) return;
+        function getEffectiveProductPrice(prod) {
+            if (isPromo24hActive(prod)) {
+                return Number(prod.promo24hPrice);
+            }
+            return Number(prod.precoAtual ?? prod.price ?? prod.preco ?? 0);
+        }
 
-            const data = (window.depoimentosData && Array.isArray(window.depoimentosData)) ? window.depoimentosData : [];
-            if (data.length === 0) {
-                container.innerHTML = `<p style="color:var(--text-muted); text-align:center; grid-column: 1/-1;">Nenhum depoimento encontrado.</p>`;
-                return;
+        function formatRemainingTime(expiresMs) {
+            const diff = Math.max(0, expiresMs - Date.now());
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function startPromo24hTimer() {
+            if (promoIntervalId) clearInterval(promoIntervalId);
+            promoIntervalId = setInterval(() => {
+                let anyExpiredJustNow = false;
+                document.querySelectorAll('[data-promo-expires]').forEach(el => {
+                    const exp = Number(el.getAttribute('data-promo-expires'));
+                    if (Date.now() >= exp) {
+                        anyExpiredJustNow = true;
+                    } else {
+                        el.innerText = formatRemainingTime(exp);
+                    }
+                });
+                if (anyExpiredJustNow) {
+                    renderAllProductsViews();
+                }
+            }, 1000);
+        }
+
+        // 2. SOBRESCREVE RENDERIZAÇÃO DE PRODUTOS PARA INCLUIR PROMOÇÃO 24H
+        const _originalRenderAllProductsViews = renderAllProductsViews;
+        renderAllProductsViews = function() {
+            _originalRenderAllProductsViews();
+
+            const promoGrid = document.getElementById('promo-24h-products-list');
+            const promoBadge = document.getElementById('sidebar-promo-badge');
+            if (!promoGrid) return;
+
+            promoGrid.innerHTML = '';
+            const activePromos = allProductsCache.filter(p => isPromo24hActive(p));
+
+            if (promoBadge) {
+                promoBadge.innerText = activePromos.length;
+                promoBadge.style.display = activePromos.length > 0 ? 'inline-block' : 'none';
             }
 
-            container.innerHTML = data.map((item, index) => {
-                const videoUrl = item.midia;
-                return `
-                    <div class="vertical-video-card">
-                        <div class="vertical-video-wrapper">
-                            <iframe src="${escapeHtml(videoUrl)}" 
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                                    allowfullscreen 
-                                    frameborder="0"></iframe>
-                        </div>
-                        <div class="vertical-video-body">
-                            <span style="font-size:0.72rem; color:#FFD700; font-weight:800; text-transform:uppercase;">
-                                <i class="fa-solid fa-star"></i> Depoimento ${index + 1}
-                            </span>
-                            <h4 class="vertical-video-title">Cliente Satisfeito #${index + 1}</h4>
-                        </div>
+            if (activePromos.length === 0) {
+                promoGrid.innerHTML = `
+                    <div style="grid-column:1/-1; text-align:center; padding:3rem; background:var(--bg-card); border:1px dashed var(--border-color); border-radius:var(--radius-lg);">
+                        <i class="fa-solid fa-clock" style="font-size:2rem; color:var(--text-muted); margin-bottom:10px;"></i>
+                        <p style="color:var(--text-muted);">Nenhuma promoção de 24h ativa no momento. Fique atento às notificações!</p>
                     </div>
                 `;
-            }).join('');
-        }
-
-        /* CARRINHO DE COMPRAS COM DESCONTO DE 10% PARA 2+ PRODUTOS */
-        function addToCart(productId) {
-            const prod = allProductsCache.find(p => String(p.id || p.product_id) === String(productId));
-            if (!prod) return;
-
-            if (shoppingCart.some(item => String(item.id || item.product_id) === String(productId))) {
-                showToast('Este produto já está no seu carrinho.', 'info');
                 return;
             }
 
-            shoppingCart.push(prod);
-            updateCartUI();
-            showToast(`"${prod.titulo || 'Produto'}" adicionado ao carrinho!`, 'success');
-        }
+            activePromos.forEach(prod => {
+                const strId = String(prod.id || prod.product_id);
+                const isUnlocked = userUnlockedProductIds.has(strId);
+                promoGrid.innerHTML += createProductCardHTML(prod, isUnlocked);
+            });
+        };
 
-        function removeFromCart(productId) {
-            shoppingCart = shoppingCart.filter(item => String(item.id || item.product_id) !== String(productId));
-            updateCartUI();
-            showToast('Produto removido do carrinho.', 'info');
-        }
+        // 3. CARD DE PRODUTO COM CRONÓMETRO E PREÇO PROMOCIONAL 24H
+        createProductCardHTML = function(p, isUnlocked) {
+            const thumb = p.imagem || p.imageUrl || p.capa || 'https://via.placeholder.com/300x180';
+            const pTitle = p.titulo || p.title || p.nome || 'Produto VIP';
+            const promoActive = isPromo24hActive(p);
+            const normalPrice = Number(p.precoAtual ?? p.price ?? p.preco ?? 0);
+            const finalPrice = getEffectiveProductPrice(p);
+            const priceStr = formatPrice(finalPrice);
+            const safeId = escapeJsArg(p.id || p.product_id);
 
-        function clearCart() {
-            shoppingCart = [];
-            updateCartUI();
-        }
+            const catLower = String(p.categoria || '').toLowerCase();
+            const isCourse = catLower.includes('curso') || (p.modulos && p.modulos.length > 0);
 
-        function updateCartUI() {
+            let promoBadgeHtml = '';
+            let oldPriceHtml = '';
+            if (promoActive) {
+                const expMs = typeof p.promo24hExpiresAt === 'number'
+                    ? p.promo24hExpiresAt
+                    : (p.promo24hExpiresAt.seconds ? p.promo24hExpiresAt.seconds * 1000 : Date.parse(p.promo24hExpiresAt));
+                promoBadgeHtml = `
+                    <div class="promo-timer-badge">
+                        <i class="fa-solid fa-fire"></i> <span data-promo-expires="${expMs}">${formatRemainingTime(expMs)}</span>
+                    </div>
+                `;
+                if (normalPrice > finalPrice) {
+                    oldPriceHtml = `<span style="font-size:0.78rem; color:#FF6B6B; text-decoration:line-through; display:block; margin-bottom:2px;">De: ${formatPrice(normalPrice)}</span>`;
+                }
+            }
+
+            let demoBtn = '';
+            const videoUrl = p.videoLink || p.video || p.videoDemo;
+            if (videoUrl && String(videoUrl).trim() !== '') {
+                demoBtn = `<button type="button" class="btn-action btn-secondary" style="margin-bottom:8px;" onclick="openDemoVideoModal('${safeId}')"><i class="fa-solid fa-circle-play" style="color:var(--primary);"></i> Ver Demo</button>`;
+            }
+
+            let actionButton = '';
+            if (isUnlocked) {
+                if (isCourse) {
+                    actionButton = `<button type="button" class="btn-action btn-success" onclick="openCoursePlayer('${safeId}')"><i class="fa-solid fa-graduation-cap"></i> Aceder Curso</button>`;
+                } else {
+                    actionButton = `<button type="button" class="btn-action btn-success" onclick="downloadProductFile('${safeId}')"><i class="fa-solid fa-cloud-arrow-down"></i> Baixar Conteúdo</button>`;
+                }
+            } else {
+                actionButton = `
+                    ${oldPriceHtml}
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn-action btn-primary" onclick="openClientCheckoutModal(['${safeId}'])"><i class="fa-solid fa-bolt"></i> ${promoActive ? 'Aproveitar' : 'Comprar'} (${priceStr})</button>
+                        <button type="button" class="btn-action btn-secondary" style="width:auto;" onclick="addToCart('${safeId}')" title="Adicionar ao Carrinho"><i class="fa-solid fa-cart-plus"></i></button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="product-card" style="${promoActive ? 'border-color: rgba(255, 107, 0, 0.5);' : ''}">
+                    <div class="product-thumb-container">
+                        ${promoBadgeHtml}
+                        <img src="${escapeHtml(thumb)}" class="product-thumb" alt="${escapeHtml(pTitle)}">
+                    </div>
+                    <div class="product-body">
+                        <span style="font-size:0.72rem; color:var(--primary); font-weight:800; text-transform:uppercase;">${escapeHtml(p.categoria || 'VIP')}</span>
+                        <h4 class="product-title">${escapeHtml(pTitle)}</h4>
+                        <p class="product-desc">${escapeHtml(p.descricao || '')}</p>
+                        <div style="margin-top:auto; padding-top:10px;">
+                            ${demoBtn}
+                            ${actionButton}
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        // 4. ATUALIZA CARRINHO E CHECKOUT PARA USAR O PREÇO DA PROMOÇÃO 24H
+        updateCartUI = function() {
             const badge = document.getElementById('cart-count-badge');
             if (badge) badge.innerText = shoppingCart.length;
 
@@ -1066,7 +1819,7 @@
 
             let subtotal = 0;
             shoppingCart.forEach(item => {
-                const price = Number(item.precoAtual || item.preco || item.price || 0);
+                const price = getEffectiveProductPrice(item);
                 subtotal += price;
                 container.innerHTML += `
                     <div class="cart-item">
@@ -1082,833 +1835,140 @@
                 `;
             });
 
-            // Lógica de Desconto de 10% para 2 ou mais produtos
-            let finalTotal = subtotal;
-            if (shoppingCart.length >= 2) {
-                finalTotal = subtotal * 0.90;
-                if (discountBanner) discountBanner.style.display = 'block';
-            } else {
-                if (discountBanner) discountBanner.style.display = 'none';
-            }
-
+            let finalTotal = shoppingCart.length >= 2 ? subtotal * 0.90 : subtotal;
+            if (discountBanner) discountBanner.style.display = shoppingCart.length >= 2 ? 'block' : 'none';
             if (totalEl) totalEl.innerText = formatPrice(finalTotal);
-        }
+        };
 
-        function openCartModal() {
-            updateCartUI();
-            document.getElementById('cart-modal').style.display = 'flex';
-        }
+        const _origOpenCheckout = openClientCheckoutModal;
+        openClientCheckoutModal = function(productInput) {
+            // Normaliza produtos para usar precoAtual efetivo (incluindo promo 24h)
+            let ids = Array.isArray(productInput)
+                ? productInput.map(i => typeof i === 'object' ? String(i.id || i.product_id) : String(i))
+                : [typeof productInput === 'object' ? String(productInput.id || productInput.product_id) : String(productInput)];
 
-        function closeCartModal() {
-            document.getElementById('cart-modal').style.display = 'none';
-        }
+            const clonedProducts = allProductsCache
+                .filter(p => ids.includes(String(p.id || p.product_id)))
+                .map(p => ({ ...p, precoAtual: getEffectiveProductPrice(p) }));
 
-        function proceedToCheckoutFromCart() {
-            if (shoppingCart.length === 0) {
-                showToast('Adicione pelo menos um produto ao carrinho.', 'warning');
-                return;
-            }
-            closeCartModal();
-            openClientCheckoutModal(shoppingCart);
-        }
-
-        /* INICIALIZAÇÃO DA SESSÃO */
-        auth.onAuthStateChanged((user) => {
-            if (!user) {
-                const savedUid = localStorage.getItem('loggedUserUid') || localStorage.getItem('userUid');
-                const savedEmail = localStorage.getItem('loggedUserEmail') || localStorage.getItem('userEmail');
-                
-                if (savedUid && savedEmail) {
-                    currentUser = { uid: savedUid, email: savedEmail, displayName: localStorage.getItem('loggedUserName') || 'Membro VIP' };
-                    initClientPortal();
-                } else {
-                    window.location.href = 'login.html';
-                }
-            } else {
-                currentUser = user;
-                localStorage.setItem('loggedUserUid', user.uid);
-                localStorage.setItem('loggedUserEmail', user.email || '');
-                if (user.displayName) localStorage.setItem('loggedUserName', user.displayName);
-                initClientPortal();
-            }
-        });
-
-        async function initClientPortal() {
-            loadUserProfile();
-            listenUserAccesses();
-            loadProductsCatalog();
-            renderTestimonialsView();
-        }
-
-        function toggleSidebar(forceState) {
-            const sidebar = document.getElementById('sidebar');
-            if (!sidebar) return;
-            if (typeof forceState === 'boolean') {
-                if (forceState) sidebar.classList.add('open');
-                else sidebar.classList.remove('open');
-            } else {
-                sidebar.classList.toggle('open');
-            }
-        }
-
-        function switchView(tabId, menuElement) {
-            toggleSidebar(false);
-            if (menuElement) {
-                document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
-                menuElement.classList.add('active');
-            }
-
-            document.querySelectorAll('.panel-view').forEach(view => view.classList.remove('active'));
-            const targetView = document.getElementById(`view-${tabId}`);
-            if (targetView) targetView.classList.add('active');
-
-            if (tabId === 'chat') listenClientChat();
-            if (tabId === 'testimonials') renderTestimonialsView();
-        }
-
-        function logoutUser() {
-            Swal.fire({
-                title: 'Sair da Conta?',
-                text: 'Deseja terminar a sua sessão VIP?',
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonColor: '#E50914',
-                cancelButtonColor: '#12121a',
-                confirmButtonText: 'Sim, Sair',
-                cancelButtonText: 'Cancelar',
-                customClass: { popup: 'swal2-popup-dark', title: 'swal2-title-dark' }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    localStorage.removeItem('loggedUserUid');
-                    localStorage.removeItem('loggedUserEmail');
-                    localStorage.removeItem('loggedUserName');
-                    auth.signOut().then(() => { window.location.href = 'login.html'; });
-                }
+            const backupCache = [...allProductsCache];
+            allProductsCache = allProductsCache.map(p => {
+                const found = clonedProducts.find(c => String(c.id || c.product_id) === String(p.id || p.product_id));
+                return found || p;
             });
-        }
+            _origOpenCheckout(ids);
+            allProductsCache = backupCache;
+        };
 
-        async function loadUserProfile() {
-            if (!currentUser) return;
-            try {
-                const userDoc = await db.collection('users').doc(currentUser.uid).get();
-                let uData = userDoc.exists ? userDoc.data() : {};
-
-                const fullName = uData.name || uData.nome || currentUser.displayName || localStorage.getItem('loggedUserName') || 'Membro VIP';
-
-                if (document.getElementById('sidebar-user-name')) document.getElementById('sidebar-user-name').innerText = fullName;
-                if (document.getElementById('sidebar-user-role')) document.getElementById('sidebar-user-role').innerText = uData.roleMusic || 'Membro VIP';
-
-                if (document.getElementById('prof-name')) document.getElementById('prof-name').value = fullName;
-                if (document.getElementById('prof-email')) document.getElementById('prof-email').value = currentUser.email || '';
-                if (document.getElementById('prof-whatsapp')) document.getElementById('prof-whatsapp').value = uData.whatsapp || uData.telefone || '';
-                if (document.getElementById('prof-country')) document.getElementById('prof-country').value = uData.country || uData.pais || 'Angola';
-                if (document.getElementById('prof-photo-url')) document.getElementById('prof-photo-url').value = uData.photoUrl || uData.foto || currentUser.photoURL || '';
-
-                updateProfileAvatarPreview();
-            } catch (err) {
-                console.error("Erro ao carregar perfil:", err);
-            }
-        }
-
-        function updateProfileAvatarPreview() {
-            const photoInput = document.getElementById('prof-photo-url');
-            if (!photoInput) return;
-            const url = photoInput.value.trim();
-            const container = document.getElementById('sidebar-avatar-container');
-            const previewForm = document.getElementById('profile-preview-avatar');
-
-            if (url) {
-                const imgHtml = `<img src="${escapeHtml(url)}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
-                if (container) container.innerHTML = imgHtml;
-                if (previewForm) previewForm.innerHTML = imgHtml;
-            } else {
-                const iconHtml = `<i class="fa-solid fa-user"></i>`;
-                if (container) container.innerHTML = iconHtml;
-                if (previewForm) previewForm.innerHTML = iconHtml;
-            }
-        }
-
-        function handleProfilePhotoUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            compressImageFile(file, 400, 0.75).then(base64Data => {
-                document.getElementById('prof-photo-url').value = base64Data;
-                updateProfileAvatarPreview();
-                showToast('Imagem de perfil carregada!', 'info');
-            });
-        }
-
-        async function saveProfile(event) {
-            event.preventDefault();
-            if (!currentUser) return;
-
-            const btn = document.getElementById('btn-save-profile');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
-
-            try {
-                await db.collection('users').doc(currentUser.uid).set({
-                    name: document.getElementById('prof-name').value.trim(),
-                    email: currentUser.email,
-                    whatsapp: document.getElementById('prof-whatsapp').value.trim(),
-                    country: document.getElementById('prof-country').value.trim(),
-                    photoUrl: document.getElementById('prof-photo-url').value.trim(),
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                }, { merge: true });
-
-                showToast('Perfil atualizado com sucesso!', 'success');
-                loadUserProfile();
-            } catch (err) {
-                showToast('Erro ao atualizar: ' + err.message, 'warning');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Alterações';
-            }
-        }
-
-        async function changeUserPassword(event) {
-            event.preventDefault();
-            if (!currentUser) return;
-
-            const passCurrent = document.getElementById('pass-current').value;
-            const passNew = document.getElementById('pass-new').value;
-            const passConfirm = document.getElementById('pass-confirm').value;
-
-            if (passNew !== passConfirm) {
-                showToast('Senhas não coincidem.', 'warning');
-                return;
-            }
-
-            const btn = document.getElementById('btn-change-pass');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Atualizando...';
-
-            try {
-                const credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, passCurrent);
-                await currentUser.reauthenticateWithCredential(credential);
-                await currentUser.updatePassword(passNew);
-
-                showToast('Senha alterada com sucesso!', 'success');
-                document.getElementById('form-change-pass').reset();
-            } catch (err) {
-                showToast('Erro ao trocar senha: ' + err.message, 'warning');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Atualizar Senha';
-            }
-        }
-
-        function listenUserAccesses() {
-            if (!currentUser) return;
-            const userEmail = (currentUser.email || '').toLowerCase().trim();
-
-            db.collection('users').doc(currentUser.uid).onSnapshot(uDoc => {
-                if (uDoc.exists) {
-                    const uData = uDoc.data();
-                    if (uData.produtos && typeof uData.produtos === 'object') {
-                        Object.keys(uData.produtos).forEach(pId => {
-                            if (uData.produtos[pId] === true || uData.produtos[pId] === 'unlocked') {
-                                userUnlockedProductIds.add(String(pId));
-                            }
-                        });
-                    }
-                }
-                renderAllProductsViews();
-            });
-
-            if (userEmail) {
-                db.collection('user_access').where('userEmail', '==', userEmail).onSnapshot(accSnap => {
-                    accSnap.forEach(aDoc => {
-                        const aData = aDoc.data();
-                        if (aData.status === 'unlocked' || aData.unlocked === true) {
-                            const targetId = aData.productId || aData.produtoId || aData.id;
-                            if (targetId) userUnlockedProductIds.add(String(targetId));
+        // 5. SISTEMA DE NOTIFICAÇÕES EM TEMPO REAL
+        function listenNotifications() {
+            db.collection('notifications')
+                .orderBy('createdAt', 'desc')
+                .limit(50)
+                .onSnapshot(snapshot => {
+                    allNotificationsCache = [];
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        // Se for notificação de link atualizado de um produto específico, exibe para quem comprou ou para todos se não houver restrição
+                        if (data.targetAudience === 'buyers' && data.productId) {
+                            if (!userUnlockedProductIds.has(String(data.productId))) return;
                         }
+                        allNotificationsCache.push({ id: doc.id, ...data });
                     });
-                    renderAllProductsViews();
-                });
-            }
+                    renderNotificationsView();
+                }, err => console.warn("Erro ao carregar notificações:", err));
         }
 
-        function loadProductsCatalog() {
-            db.collection('produtos').onSnapshot(snapshot => {
-                let freshProducts = [];
-                snapshot.forEach(doc => {
-                    freshProducts.push({ id: doc.id, ...doc.data() });
-                });
-
-                if (freshProducts.length > 0) {
-                    allProductsCache = freshProducts;
-                    renderAllProductsViews();
-                }
+        function filterNotifications(type, btn) {
+            currentNotifFilter = type;
+            document.querySelectorAll('#view-notifications button[onclick*="filterNotifications"]').forEach(b => {
+                b.className = 'btn-action btn-secondary';
             });
+            if (btn) btn.className = 'btn-action btn-primary';
+            renderNotificationsView();
         }
 
-        function renderAllProductsViews() {
-            const unlockedGrid = document.getElementById('unlocked-products-list');
-            const lockedGrid = document.getElementById('locked-products-list');
-            const bonusGrid = document.getElementById('bonus-products-list');
+        function markAllNotificationsRead() {
+            localStorage.setItem('loneke_last_read_notif', String(Date.now()));
+            renderNotificationsView();
+            showToast('Todas as notificações foram marcadas como lidas.', 'success');
+        }
 
-            if (unlockedGrid) unlockedGrid.innerHTML = '';
-            if (lockedGrid) lockedGrid.innerHTML = '';
-            if (bonusGrid) bonusGrid.innerHTML = '';
+        function renderNotificationsView() {
+            const container = document.getElementById('notifications-list-container');
+            const sideBadge = document.getElementById('sidebar-notif-badge');
+            const topBadge = document.getElementById('top-notif-badge');
+            if (!container) return;
 
-            if (allProductsCache.length === 0) return;
+            const lastRead = Number(localStorage.getItem('loneke_last_read_notif') || 0);
+            let unreadCount = 0;
 
-            allProductsCache.forEach(prod => {
-                const strId = String(prod.id || prod.product_id);
-                const titleLower = String(prod.titulo || prod.nome || prod.title || '').toLowerCase();
-                const catLower = String(prod.categoria || '').toLowerCase();
-                const rawPrice = Number(prod.precoAtual ?? prod.price ?? prod.preco ?? 0);
-
-                const isBonus = rawPrice === 0 || prod.gratuito === true || titleLower.includes('bonus') || catLower.includes('bonus');
-                const isUnlocked = userUnlockedProductIds.has(strId) || isBonus;
-
-                const cardHtml = createProductCardHTML(prod, isUnlocked);
-
-                if (isBonus) {
-                    if (bonusGrid) bonusGrid.innerHTML += cardHtml;
-                } else if (isUnlocked) {
-                    if (unlockedGrid) unlockedGrid.innerHTML += cardHtml;
-                } else {
-                    if (lockedGrid) lockedGrid.innerHTML += cardHtml;
-                }
+            allNotificationsCache.forEach(n => {
+                const ts = n.createdAt && n.createdAt.seconds ? n.createdAt.seconds * 1000 : Date.now();
+                if (ts > lastRead) unreadCount++;
             });
-            forceDismissPreloader();
-        }
 
-        function createProductCardHTML(p, isUnlocked) {
-            const thumb = p.imagem || p.imageUrl || p.capa || 'https://via.placeholder.com/300x180';
-            const pTitle = p.titulo || p.title || p.nome || 'Produto VIP';
-            const rawPrice = Number(p.precoAtual ?? p.price ?? p.preco ?? 0);
-            const priceStr = formatPrice(rawPrice);
-            const safeId = escapeJsArg(p.id || p.product_id);
-
-            const catLower = String(p.categoria || '').toLowerCase();
-            const isCourse = catLower.includes('curso') || (p.modulos && p.modulos.length > 0);
-
-            let demoBtn = '';
-            const videoUrl = p.videoLink || p.video || p.videoDemo;
-            if (videoUrl && String(videoUrl).trim() !== '') {
-                demoBtn = `<button type="button" class="btn-action btn-secondary" style="margin-bottom:8px;" onclick="openDemoVideoModal('${safeId}')"><i class="fa-solid fa-circle-play" style="color:var(--primary);"></i> Ver Demo</button>`;
+            if (sideBadge) {
+                sideBadge.innerText = unreadCount;
+                sideBadge.style.display = unreadCount > 0 ? 'inline-block' : 'none';
+            }
+            if (topBadge) {
+                topBadge.innerText = unreadCount;
+                topBadge.style.display = unreadCount > 0 ? 'flex' : 'none';
             }
 
-            let actionButton = '';
-            if (isUnlocked) {
-                if (isCourse) {
-                    actionButton = `<button type="button" class="btn-action btn-success" onclick="openCoursePlayer('${safeId}')"><i class="fa-solid fa-graduation-cap"></i> Aceder Curso</button>`;
-                } else {
-                    actionButton = `<button type="button" class="btn-action btn-success" onclick="downloadProductFile('${safeId}')"><i class="fa-solid fa-cloud-arrow-down"></i> Baixar Conteúdo</button>`;
+            const filtered = currentNotifFilter === 'all'
+                ? allNotificationsCache
+                : allNotificationsCache.filter(n => n.type === currentNotifFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:2rem;">Nenhuma notificação encontrada nesta categoria.</p>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(n => {
+                const ts = n.createdAt && n.createdAt.seconds ? n.createdAt.seconds * 1000 : Date.now();
+                const isUnread = ts > lastRead;
+                const dateStr = n.createdAt && n.createdAt.seconds
+                    ? new Date(n.createdAt.seconds * 1000).toLocaleString('pt-AO')
+                    : 'Agora mesmo';
+
+                let iconHtml = `<i class="fa-solid fa-bell" style="color:#38BDF8;"></i>`;
+                let bgIcon = 'rgba(56, 189, 248, 0.15)';
+                let actionBtn = '';
+
+                if (n.type === 'new_product') {
+                    iconHtml = `<i class="fa-solid fa-box-open" style="color:var(--primary);"></i>`;
+                    bgIcon = 'rgba(229, 9, 20, 0.15)';
+                    actionBtn = `<button class="btn-action btn-primary" style="width:auto; padding:6px 14px; font-size:0.78rem;" onclick="switchView('locked-products')">Ver Novos Produtos</button>`;
+                } else if (n.type === 'link_updated') {
+                    iconHtml = `<i class="fa-solid fa-link" style="color:var(--success);"></i>`;
+                    bgIcon = 'rgba(16, 185, 129, 0.15)';
+                    actionBtn = `<button class="btn-action btn-success" style="width:auto; padding:6px 14px; font-size:0.78rem;" onclick="switchView('unlocked-products')">Abrir Meus Produtos</button>`;
+                } else if (n.type === 'service') {
+                    iconHtml = `<i class="fa-solid fa-sliders" style="color:var(--warning);"></i>`;
+                    bgIcon = 'rgba(245, 158, 11, 0.15)';
+                    actionBtn = `<button class="btn-action btn-secondary" style="width:auto; padding:6px 14px; font-size:0.78rem;" onclick="switchView('chat')">Solicitar no Chat</button>`;
                 }
-            } else {
-                actionButton = `
-                    <div style="display:flex; gap:6px;">
-                        <button type="button" class="btn-action btn-primary" onclick="openClientCheckoutModal(['${safeId}'])"><i class="fa-solid fa-bolt"></i> Comprar (${priceStr})</button>
-                        <button type="button" class="btn-action btn-secondary" style="width:auto;" onclick="addToCart('${safeId}')" title="Adicionar ao Carrinho"><i class="fa-solid fa-cart-plus"></i></button>
-                    </div>
-                `;
-            }
 
-            return `
-                <div class="product-card">
-                    <div class="product-thumb-container">
-                        <img src="${escapeHtml(thumb)}" class="product-thumb" alt="${escapeHtml(pTitle)}">
-                    </div>
-                    <div class="product-body">
-                        <span style="font-size:0.72rem; color:var(--primary); font-weight:800; text-transform:uppercase;">${escapeHtml(p.categoria || 'VIP')}</span>
-                        <h4 class="product-title">${escapeHtml(pTitle)}</h4>
-                        <p class="product-desc">${escapeHtml(p.descricao || '')}</p>
-                        <div style="margin-top:auto; padding-top:10px;">
-                            ${demoBtn}
-                            ${actionButton}
+                return `
+                    <div class="notif-card ${isUnread ? 'unread' : ''}">
+                        <div class="notif-icon-box" style="background:${bgIcon};">${iconHtml}</div>
+                        <div style="flex:1;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                                <strong style="font-size:0.95rem; color:#FFF;">${escapeHtml(n.title || 'Novidade Loneke VIP')}</strong>
+                                <span style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(dateStr)}</span>
+                            </div>
+                            <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.45; margin-bottom:10px;">${escapeHtml(n.message || '')}</p>
+                            ${actionBtn}
                         </div>
                     </div>
-                </div>
-            `;
-        }
-
-        /* CHECKOUT E OCR INTELIGENTE COM DESCONTO DE 10% E ENCAMINHAMENTO DE SUSPEITOS PARA CHAT */
-        function openClientCheckoutModal(productInput) {
-            let productsToBuy = [];
-
-            if (Array.isArray(productInput)) {
-                const targetIds = productInput.map(item => {
-                    if (typeof item === 'object' && item !== null) {
-                        return String(item.id || item.product_id);
-                    }
-                    return String(item);
-                });
-                productsToBuy = allProductsCache.filter(p => targetIds.includes(String(p.id || p.product_id)));
-            } else if (typeof productInput === 'string') {
-                const single = allProductsCache.find(p => String(p.id || p.product_id) === String(productInput));
-                if (single) productsToBuy = [single];
-            } else if (typeof productInput === 'object' && productInput !== null) {
-                const safeId = String(productInput.id || productInput.product_id);
-                const single = allProductsCache.find(p => String(p.id || p.product_id) === safeId);
-                if (single) productsToBuy = [single];
-            }
-
-            if (productsToBuy.length === 0) {
-                showToast('Nenhum produto selecionado.', 'warning');
-                return;
-            }
-
-            selectedCheckoutProducts = productsToBuy;
-            selectedReceiptBase64 = null;
-            selectedReceiptFile = null;
-            parsedReceiptData = null;
-
-            const summaryBox = document.getElementById('chk-summary-box');
-            summaryBox.innerHTML = '';
-            let subtotalKz = 0;
-
-            productsToBuy.forEach(prod => {
-                const price = Number(prod.precoAtual || prod.preco || prod.price || 0);
-                subtotalKz += price;
-                summaryBox.innerHTML += `
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span style="font-size:0.88rem; font-weight:700; color:#FFF;">${escapeHtml(prod.titulo || 'Produto')}</span>
-                        <span style="font-size:0.9rem; font-weight:800; color:var(--success);">${formatPrice(price)}</span>
-                    </div>
                 `;
-            });
-
-            // Aplica desconto de 10% no resumo de checkout se houver 2+ produtos
-            let discountKz = 0;
-            let finalTotalKz = subtotalKz;
-
-            if (productsToBuy.length >= 2) {
-                discountKz = subtotalKz * 0.10;
-                finalTotalKz = subtotalKz - discountKz;
-
-                summaryBox.innerHTML += `
-                    <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border-color); padding-top:6px; margin-top:4px;">
-                        <span style="font-size:0.82rem; color:var(--text-muted);">Subtotal:</span>
-                        <span style="font-size:0.88rem; color:#FFF; text-decoration:line-through;">${formatPrice(subtotalKz)}</span>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span style="font-size:0.82rem; color:var(--success); font-weight:700;">🔥 Desconto Combo (10%):</span>
-                        <span style="font-size:0.88rem; color:var(--success); font-weight:800;">-${formatPrice(discountKz)}</span>
-                    </div>
-                `;
-            }
-
-            summaryBox.innerHTML += `
-                <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-color); padding-top:8px; margin-top:4px;">
-                    <strong style="color:#FFF;">Total a Pagar:</strong>
-                    <strong style="font-size:1.15rem; color:var(--success);">${formatPrice(finalTotalKz)}</strong>
-                </div>
-            `;
-
-            selectClientPaymentMethod('transfer');
-            document.getElementById('chk-upload-status').innerText = 'Clique para anexar imagem do comprovativo';
-            document.getElementById('chk-ocr-progress').innerText = 'O sistema analisará Nome, IBAN, Data/Hora, Valor e Referência automaticamente';
-            document.getElementById('client-checkout-modal').style.display = 'flex';
+            }).join('');
         }
 
-        function closeClientCheckoutModal() {
-            document.getElementById('client-checkout-modal').style.display = 'none';
-        }
-
-        function selectClientPaymentMethod(method) {
-            selectedCheckoutMethod = method;
-            document.getElementById('chk-method-transfer').classList.toggle('active', method === 'transfer');
-            document.getElementById('chk-method-wise').classList.toggle('active', method === 'wise');
-            document.getElementById('chk-panel-transfer').style.display = method === 'transfer' ? 'block' : 'none';
-            document.getElementById('chk-panel-wise').style.display = method === 'wise' ? 'block' : 'none';
-        }
-
-        function compressImageFile(file, maxWidth = 900, quality = 0.8) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.src = e.target.result;
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        let width = img.width;
-                        let height = img.height;
-                        if (width > maxWidth) {
-                            height = Math.round((height * maxWidth) / width);
-                            width = maxWidth;
-                        }
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    };
-                    img.onerror = () => resolve(e.target.result);
-                };
-                reader.onerror = () => resolve(null);
-            });
-        }
-
-        /* ANÁLISE DE COMPROVATIVO OCR (NOME, IBAN, VALOR, DATA, HORA E REFERÊNCIA/CÓDIGO) */
-        async function handleClientReceiptUpload(input) {
-            const file = input.files[0];
-            if (!file) return;
-
-            selectedReceiptFile = file;
-
-            const statusEl = document.getElementById('chk-upload-status');
-            const progressEl = document.getElementById('chk-ocr-progress');
-
-            statusEl.innerText = `A otimizar "${file.name}"...`;
-            progressEl.innerText = `A iniciar motor OCR (Tesseract.js)...`;
-
-            selectedReceiptBase64 = await compressImageFile(file, 900, 0.8);
-
-            try {
-                progressEl.innerText = `Lendo texto do comprovativo em tempo real...`;
-                const { data: { text } } = await Tesseract.recognize(selectedReceiptBase64, 'por');
-                const textUpper = text.toUpperCase();
-
-                console.log("OCR Extraído:", textUpper);
-
-                // 1. Validação de Nome do Titular (José Eduardo Loneke)
-                const hasName = textUpper.includes("LONEKE") || textUpper.includes("JOSE EDUARDO") || textUpper.includes("JOSÉ EDUARDO");
-
-                // 2. Validação do IBAN (BAI ou Wise)
-                const hasIbanBai = textUpper.includes("0040") || textUpper.includes("6562149410192") || textUpper.includes("AO06");
-                const hasIbanWise = textUpper.includes("BE83") || textUpper.includes("967576960915");
-                const hasValidIban = hasIbanBai || hasIbanWise;
-
-                // 3. Extração de Data e Hora
-                const dateTimeRegex = /(\d{2}[\/\.-]\d{2}[\/\.-]\d{2,4})\s*([-\|]?)\s*(\d{2}:\d{2}(?::\d{2})?)/i;
-                const matchDT = textUpper.match(dateTimeRegex);
-
-                let extractedDateTime = null;
-                if (matchDT) {
-                    extractedDateTime = `${matchDT[1]} ${matchDT[3]}`;
-                } else {
-                    const dateMatch = textUpper.match(/\d{2}[\/\.-]\d{2}[\/\.-]\d{2,4}/);
-                    const timeMatch = textUpper.match(/\d{2}:\d{2}(?::\d{2})?/);
-                    if (dateMatch && timeMatch) {
-                        extractedDateTime = `${dateMatch[0]} ${timeMatch[0]}`;
-                    }
-                }
-
-                // 4. Extração de Referência / Código de Transação
-                let extractedRef = null;
-                const refRegex = /(?:REF|TRANSACCAO|OPERACAO|DOC|MOVIMENTO|ID)[:\s]*([A-Z0-9]{6,20})/i;
-                const matchRef = textUpper.match(refRegex);
-                if (matchRef && matchRef[1]) {
-                    extractedRef = matchRef[1];
-                }
-
-                // 5. Extração de Valor com Desconto de 10%
-                let subtotalKz = selectedCheckoutProducts.reduce((sum, p) => sum + Number(p.precoAtual || p.preco || 0), 0);
-                let totalExpectedKz = selectedCheckoutProducts.length >= 2 ? (subtotalKz * 0.90) : subtotalKz;
-                let totalExpectedUsd = (totalExpectedKz / EXCHANGE_RATE_KZ_TO_USD).toFixed(2);
-
-                let hasValidAmount = textUpper.includes(Math.round(totalExpectedKz).toString()) || 
-                                     textUpper.includes(totalExpectedKz.toLocaleString('pt-AO')) ||
-                                     textUpper.includes(totalExpectedUsd.toString());
-
-                parsedReceiptData = {
-                    hasName: hasName,
-                    hasIban: hasValidIban,
-                    extractedDateTime: extractedDateTime,
-                    extractedRef: extractedRef,
-                    hasAmount: hasValidAmount,
-                    rawText: text
-                };
-
-                if (hasName && hasValidIban) {
-                    statusEl.innerText = `✅ Comprovativo Reconhecido com Sucesso!`;
-                    progressEl.innerText = extractedDateTime ? `Data/Hora: ${extractedDateTime} ${extractedRef ? '| Ref: ' + extractedRef : ''}` : `Comprovativo válido. Pronto para submissão!`;
-                    showToast("Comprovativo lido e validado com sucesso!", "success");
-                } else {
-                    statusEl.innerText = `⚠️ Imagem anexa aceita`;
-                    progressEl.innerText = `Análise automática parcial. O sistema validará ao submeter.`;
-                }
-
-            } catch (ocrErr) {
-                console.warn("Aviso OCR:", ocrErr);
-                statusEl.innerText = `✅ Comprovativo Anexado!`;
-                progressEl.innerText = `Pronto para enviar.`;
-            }
-        }
-
-        /* SUBMETER COMPRA COM VERIFICAÇÃO RIGOROSA E ENCAMINHAMENTO PARA SUPORTE CHAT */
-        async function submitClientCheckout() {
-            if (selectedCheckoutProducts.length === 0) return;
-            if (!currentUser) {
-                showToast('Faça login para concluir a compra.', 'warning');
-                return;
-            }
-
-            if (!selectedReceiptBase64 && !selectedReceiptFile) {
-                showToast('Por favor, anexe a imagem do comprovativo de pagamento.', 'warning');
-                return;
-            }
-
-            const btn = document.getElementById('btn-submit-client-checkout');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> A verificar e analisar...';
-
-            const subtotalKz = selectedCheckoutProducts.reduce((sum, p) => sum + Number(p.precoAtual || p.preco || 0), 0);
-            const totalKz = selectedCheckoutProducts.length >= 2 ? (subtotalKz * 0.90) : subtotalKz;
-            const totalUsd = Number((totalKz / EXCHANGE_RATE_KZ_TO_USD).toFixed(2));
-            const userEmail = currentUser.email.toLowerCase().trim();
-            const userName = document.getElementById('prof-name').value.trim() || currentUser.displayName || 'Cliente VIP';
-            const userPhone = document.getElementById('prof-whatsapp').value.trim() || '';
-
-            const receiptDT = parsedReceiptData && parsedReceiptData.extractedDateTime ? parsedReceiptData.extractedDateTime : 'N/A';
-            const receiptRef = parsedReceiptData && parsedReceiptData.extractedRef ? parsedReceiptData.extractedRef : 'N/A';
-
-            try {
-                // Upload para Firebase Storage para manter link direto e leve (se disponível)
-                let proofUrl = '';
-                if (selectedReceiptFile) {
-                    try {
-                        const cleanFileName = selectedReceiptFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-                        const fileRef = storage.ref(`receipts/${Date.now()}_${cleanFileName}`);
-                        const snapshot = await fileRef.put(selectedReceiptFile);
-                        proofUrl = await snapshot.ref.getDownloadURL();
-                    } catch (stErr) {
-                        console.warn("Upload do comprovativo via Storage omitido/fallback base64:", stErr);
-                    }
-                }
-
-                const finalReceiptProof = proofUrl || selectedReceiptBase64 || '';
-
-                let isDuplicate = false;
-                let duplicateReason = "";
-
-                // VERIFICAÇÃO RIGOROSA DE DUPLICIDADE EM BANCO
-                if (receiptDT !== 'N/A') {
-                    const dtCheck = await db.collection('transactions')
-                        .where('receiptDateTime', '==', receiptDT)
-                        .get();
-                    if (!dtCheck.empty) {
-                        isDuplicate = true;
-                        duplicateReason = `Data/Hora Repetida (${receiptDT})`;
-                    }
-                }
-
-                if (!isDuplicate && receiptRef !== 'N/A') {
-                    const refCheck = await db.collection('transactions')
-                        .where('receiptRef', '==', receiptRef)
-                        .get();
-                    if (!refCheck.empty) {
-                        isDuplicate = true;
-                        duplicateReason = `Código/Referência de Transação Repetida (${receiptRef})`;
-                    }
-                }
-
-                const orderId = 'ORD-' + Date.now();
-                const productIdsList = selectedCheckoutProducts.map(p => String(p.id || p.product_id));
-                const productTitlesList = selectedCheckoutProducts.map(p => p.titulo || 'Produto').join(', ');
-
-                // CASO 1: SE DETETAR DUPLICIDADE OU INCONSISTÊNCIA GRAVE NOS DADOS OCR
-                if (isDuplicate || (parsedReceiptData && (!parsedReceiptData.hasName || !parsedReceiptData.hasIban))) {
-                    const reviewReason = isDuplicate ? duplicateReason : "Inconsistência nos Dados do Comprovativo (Nome/IBAN não identificados plenamente)";
-
-                    const pendingTransactionData = {
-                        orderId: orderId,
-                        userId: currentUser.uid,
-                        customerName: userName,
-                        customerEmail: userEmail,
-                        customerWhatsApp: userPhone,
-                        productIds: productIdsList,
-                        productTitle: productTitlesList,
-                        amountKz: totalKz,
-                        amountUsd: totalUsd,
-                        amount: totalKz,
-                        proofUrl: finalReceiptProof,
-                        comprovativo: finalReceiptProof,
-                        receiptFile: finalReceiptProof,
-                        receiptDateTime: receiptDT,
-                        receiptRef: receiptRef,
-                        status: 'pending_review',
-                        flaggedReason: reviewReason,
-                        autoApproved: false,
-                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                    };
-
-                    // Guardar transação sob análise manual
-                    await db.collection('transactions').doc(orderId).set(pendingTransactionData);
-                    await db.collection('orders').doc(orderId).set(pendingTransactionData);
-
-                    // MENSAGEM AUTOMÁTICA ENVIADA PARA O CHAT DO SUPORTE
-                    const alertMsgText = `⚠️ *SISTEMA DE PAGAMENTOS*: O cliente submeteu o pedido #${orderId} (${productTitlesList}) no valor de ${formatPrice(totalKz)}, porém o comprovativo foi marcado para *ANÁLISE MANUAL*. Motivo: ${reviewReason}. Data/Hora: ${receiptDT}. Referência: ${receiptRef}. Por favor, verifique o comprovativo na aba Gestão de Pedidos.`;
-
-                    const batchSupport = db.batch();
-                    const msgRef = db.collection('chats').doc(currentUser.uid).collection('messages').doc();
-                    const chatRef = db.collection('chats').doc(currentUser.uid);
-
-                    batchSupport.set(msgRef, {
-                        sender: 'system',
-                        text: alertMsgText,
-                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
-                    });
-
-                    batchSupport.set(chatRef, {
-                        userName: userName,
-                        userEmail: userEmail,
-                        lastMessage: `⚠️ Comprovativo enviado para análise manual (#${orderId})`,
-                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                    }, { merge: true });
-
-                    await batchSupport.commit();
-
-                    clearCart();
-                    closeClientCheckoutModal();
-
-                    Swal.fire({
-                        title: 'Comprovativo Enviado para Análise!',
-                        text: `Identificamos uma necessidade de validação manual no seu comprovativo (${reviewReason}). O seu pedido foi encaminhado diretamente para o nosso Suporte Chat e a nossa equipa analisará em instantes para libertar os seus produtos.`,
-                        icon: 'info',
-                        confirmButtonColor: '#3B82F6',
-                        confirmButtonText: 'Abrir Suporte Chat',
-                        customClass: { popup: 'swal2-popup-dark', title: 'swal2-title-dark' }
-                    }).then(() => {
-                        switchView('chat');
-                    });
-
-                    return;
-                }
-
-                // CASO 2: COMPROVATIVO TOTALMENTE VÁLIDO -> APROVAÇÃO E LIBERAÇÃO AUTOMÁTICA
-                const transactionData = {
-                    orderId: orderId,
-                    userId: currentUser.uid,
-                    customerName: userName,
-                    customerEmail: userEmail,
-                    customerWhatsApp: userPhone,
-                    productIds: productIdsList,
-                    productTitle: productTitlesList,
-                    amountKz: totalKz,
-                    amountUsd: totalUsd,
-                    amount: totalKz,
-                    proofUrl: finalReceiptProof,
-                    comprovativo: finalReceiptProof,
-                    receiptFile: finalReceiptProof,
-                    receiptDateTime: receiptDT,
-                    receiptRef: receiptRef,
-                    status: 'completed',
-                    autoApproved: true,
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                };
-
-                // 1. Regista a Transação e o Pedido
-                await db.collection('transactions').doc(orderId).set(transactionData);
-                await db.collection('orders').doc(orderId).set(transactionData);
-
-                // 2. Libera os produtos automaticamente para o utilizador
-                const batch = db.batch();
-                const userRef = db.collection('users').doc(currentUser.uid);
-
-                productIdsList.forEach(pId => {
-                    userUnlockedProductIds.add(pId);
-
-                    const accessDocId = `${userEmail.replace(/[^a-z0-9]/gi, '_')}_${pId}`;
-                    const accessRef = db.collection('user_access').doc(accessDocId);
-                    batch.set(accessRef, {
-                        userEmail: userEmail,
-                        userId: currentUser.uid,
-                        productId: pId,
-                        productTitle: productTitlesList,
-                        status: 'unlocked',
-                        unlocked: true,
-                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                    }, { merge: true });
-
-                    const updateObj = {};
-                    updateObj[`produtos.${pId}`] = true;
-                    batch.set(userRef, updateObj, { merge: true });
-                });
-
-                await batch.commit();
-
-                clearCart();
-                closeClientCheckoutModal();
-
-                Swal.fire({
-                    title: 'Pagamento Confirmado!',
-                    text: 'O seu comprovativo foi validado com sucesso e os seus produtos foram liberados automaticamente!',
-                    icon: 'success',
-                    confirmButtonColor: '#10B981',
-                    confirmButtonText: 'Aceder aos Meus Produtos',
-                    customClass: { popup: 'swal2-popup-dark', title: 'swal2-title-dark' }
-                }).then(() => {
-                    renderAllProductsViews();
-                    switchView('unlocked-products');
-                });
-
-            } catch (err) {
-                console.error("Erro no checkout:", err);
-                showToast("Erro ao processar pedido: " + err.message, "warning");
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Validar & Liberar Produtos';
-            }
-        }
-
-        /* VÍDEO DEMO MODAL */
-        function openDemoVideoModal(productId) {
-            const prod = allProductsCache.find(p => String(p.id || p.product_id) === String(productId));
-            if (!prod) return;
-            const videoUrl = prod.videoLink || prod.video || prod.videoDemo;
-            if (!videoUrl) return;
-
-            document.getElementById('demo-video-title').innerText = prod.titulo || 'Demonstração';
-            document.getElementById('demo-video-iframe').src = formatEmbedVideoUrl(videoUrl);
-            document.getElementById('demo-video-modal').style.display = 'flex';
-        }
-
-        function closeDemoVideoModal() {
-            document.getElementById('demo-video-iframe').src = '';
-            document.getElementById('demo-video-modal').style.display = 'none';
-        }
-
-        /* PLAYER DE CURSOS E AULAS */
-        function openCoursePlayer(productId) {
-            const prod = allProductsCache.find(p => String(p.id || p.product_id) === String(productId));
-            if (!prod) return;
-
-            activeCourseProduct = prod;
-            activeCourseId = prod.id;
-
-            document.getElementById('lms-course-title').innerText = prod.titulo || 'Formação VIP';
-            document.getElementById('lms-course-category').innerText = prod.categoria || 'Curso';
-
-            activeCourseLessons = [];
-            activeModulesList = prod.modulos || [];
-
-            if (Array.isArray(prod.modulos) && prod.modulos.length > 0) {
-                prod.modulos.forEach((mod, mIdx) => {
-                    const modName = mod.nome || mod.titulo || `Módulo ${mIdx + 1}`;
-                    if (Array.isArray(mod.aulas)) {
-                        mod.aulas.forEach((aula, aIdx) => {
-                            activeCourseLessons.push({
-                                moduleName: modName,
-                                title: aula.titulo || aula.nome || `Aula ${aIdx + 1}`,
-                                videoUrl: aula.videoUrl || aula.url || aula.video,
-                                desc: aula.desc || aula.descricao || '',
-                                materialUrl: aula.materialUrl || aula.downloadUrl || prod.linkDownload
-                            });
-                        });
-                    }
-                });
-            }
-
-            renderLmsSidebarModules(prod);
-
-            if (activeCourseLessons.length > 0) {
-                loadLessonByIndex(0);
-            } else {
-                showToast('Nenhuma aula cadastrada neste curso.', 'info');
-            }
-
-            document.getElementById('course-modal').style.display = 'flex';
-        }
-
-        function renderLmsSidebarModules(prod) {
+        // 6. AULAS SEM LINK COM CADEADO E MENSAGEM NA SIDEBAR E NO PLAYER
+        renderLmsSidebarModules = function(prod) {
             const container = document.getElementById('lms-modules-container');
             if (!container) return;
             container.innerHTML = '';
@@ -1922,9 +1982,19 @@
                 const aulas = mod.aulas || [];
                 aulas.forEach((aula) => {
                     const currentIdx = globalLessonIdx;
+                    const rawUrl = aula.videoUrl || aula.url || aula.video || aula.youtubeUrl || '';
+                    const hasLink = String(rawUrl).trim() !== '';
+
                     lessonsHtml += `
                         <div class="lms-lesson-item" id="lms-lesson-item-${currentIdx}" onclick="loadLessonByIndex(${currentIdx})">
-                            <i class="fa-solid fa-circle-play"></i> ${escapeHtml(aula.titulo || aula.nome || 'Aula ' + (currentIdx + 1))}
+                            ${hasLink
+                                ? `<i class="fa-solid fa-circle-play" style="color:var(--success);"></i>`
+                                : `<i class="fa-solid fa-lock" style="color:var(--warning);" title="Assista a aula anterior - Links em atualização"></i>`
+                            }
+                            <div style="display:flex; flex-direction:column;">
+                                <span>${escapeHtml(aula.titulo || aula.nome || 'Aula ' + (currentIdx + 1))}</span>
+                                ${!hasLink ? `<span style="font-size:0.7rem; color:var(--warning);">Assista a aula anterior • Links em atualização</span>` : ''}
+                            </div>
                         </div>
                     `;
                     globalLessonIdx++;
@@ -1937,25 +2007,49 @@
                     </div>
                 `;
             });
-        }
+        };
 
-        function loadLessonByIndex(index) {
+        loadLessonByIndex = function(index) {
             if (index < 0 || index >= activeCourseLessons.length) return;
 
             currentLessonIndex = index;
             const lesson = activeCourseLessons[index];
+            const hasLink = Boolean(lesson.videoUrl && String(lesson.videoUrl).trim() !== '');
 
-            document.getElementById('lms-processing-screen').style.display = 'flex';
-            document.getElementById('lms-iframe-player').src = formatEmbedVideoUrl(lesson.videoUrl);
+            const iframeEl = document.getElementById('lms-iframe-player');
+            const lockedScreen = document.getElementById('lms-locked-lesson-screen');
+            const btnDownloadVideo = document.getElementById('btn-download-video');
 
             document.getElementById('lms-current-lesson-title').innerText = `${lesson.moduleName} - ${lesson.title}`;
-            document.getElementById('lms-current-lesson-desc').innerText = lesson.desc || 'Sem descrição adicional.';
             document.getElementById('lms-lesson-counter').innerText = `Aula ${index + 1} de ${activeCourseLessons.length}`;
+
+            if (!hasLink) {
+                hideLmsProcessing();
+                if (iframeEl) {
+                    iframeEl.src = '';
+                    iframeEl.style.display = 'none';
+                }
+                if (lockedScreen) lockedScreen.style.display = 'flex';
+                if (btnDownloadVideo) btnDownloadVideo.style.display = 'none';
+
+                document.getElementById('lms-current-lesson-desc').innerText =
+                    'Assista a aula anterior. Os links desta aula estão em atualização e estarão disponíveis dentro de alguns minutos.';
+                showToast('Links da aula em atualização, disponível dentro de alguns minutos. Assista a aula anterior!', 'warning', 'Aula Bloqueada');
+            } else {
+                if (lockedScreen) lockedScreen.style.display = 'none';
+                if (iframeEl) {
+                    iframeEl.style.display = 'block';
+                    document.getElementById('lms-processing-screen').style.display = 'flex';
+                    iframeEl.src = formatEmbedVideoUrl(lesson.videoUrl);
+                }
+                if (btnDownloadVideo) btnDownloadVideo.style.display = 'inline-flex';
+                document.getElementById('lms-current-lesson-desc').innerText = lesson.desc || 'Sem descrição adicional.';
+            }
 
             const downloadBtnBox = document.getElementById('lms-material-download-box');
             const downloadBtnLink = document.getElementById('lms-download-material-link');
 
-            if (lesson.materialUrl) {
+            if (hasLink && lesson.materialUrl) {
                 downloadBtnLink.href = lesson.materialUrl;
                 downloadBtnBox.style.display = 'flex';
             } else {
@@ -1965,139 +2059,26 @@
             document.querySelectorAll('.lms-lesson-item').forEach(el => el.classList.remove('active'));
             const activeElem = document.getElementById(`lms-lesson-item-${index}`);
             if (activeElem) activeElem.classList.add('active');
-        }
+        };
 
-        function hideLmsProcessing() {
-            document.getElementById('lms-processing-screen').style.display = 'none';
-        }
+        // 7. INTEGRAÇÃO NA INICIALIZAÇÃO E TROCA DE ABAS
+        const _origInitClientPortal = initClientPortal;
+        initClientPortal = async function() {
+            await _origInitClientPortal();
+            listenNotifications();
+            startPromo24hTimer();
+        };
 
-        function navigateLesson(direction) {
-            const nextIdx = currentLessonIndex + direction;
-            if (nextIdx >= 0 && nextIdx < activeCourseLessons.length) {
-                loadLessonByIndex(nextIdx);
+        const _origSwitchView = switchView;
+        switchView = function(tabId, menuElement) {
+            _origSwitchView(tabId, menuElement);
+            if (tabId === 'notifications') {
+                markAllNotificationsRead();
             }
-        }
-
-        function downloadCurrentVideo() {
-            if (currentLessonIndex < 0 || currentLessonIndex >= activeCourseLessons.length) return;
-            const lesson = activeCourseLessons[currentLessonIndex];
-            if (lesson.videoUrl) {
-                window.open(lesson.videoUrl, '_blank');
+            if (tabId === 'promo-24h') {
+                renderAllProductsViews();
             }
-        }
-
-        function downloadFullCourse() {
-            if (!activeCourseProduct) return;
-            const link = activeCourseProduct.linkCursoCompleto || activeCourseProduct.linkDownload;
-            if (link) {
-                window.open(link, '_blank');
-            } else {
-                showToast('Link de download do curso completo não disponível.', 'warning');
-            }
-        }
-
-        function closeCourseModal() {
-            document.getElementById('lms-iframe-player').src = '';
-            document.getElementById('course-modal').style.display = 'none';
-        }
-
-        function formatEmbedVideoUrl(url) {
-            if (!url) return '';
-            let embedUrl = String(url).trim();
-            if (embedUrl.includes('youtube.com/shorts/')) {
-                const id = embedUrl.split('youtube.com/shorts/')[1].split('?')[0];
-                return `https://www.youtube.com/embed/${id}?autoplay=1`;
-            }
-            if (embedUrl.includes('youtube.com/watch?v=')) {
-                const id = embedUrl.split('watch?v=')[1].split('&')[0];
-                return `https://www.youtube.com/embed/${id}?autoplay=1`;
-            }
-            if (embedUrl.includes('youtu.be/')) {
-                const id = embedUrl.split('youtu.be/')[1].split('?')[0];
-                return `https://www.youtube.com/embed/${id}?autoplay=1`;
-            }
-            return embedUrl;
-        }
-
-        /* SUPORTE CHAT */
-        function listenClientChat() {
-            if (!currentUser) return;
-            const box = document.getElementById('client-chat-messages');
-
-            if (unsubscribeChat) unsubscribeChat();
-
-            unsubscribeChat = db.collection('chats').doc(currentUser.uid).collection('messages')
-                .orderBy('timestamp', 'asc')
-                .onSnapshot(snapshot => {
-                    box.innerHTML = '';
-                    if (snapshot.empty) {
-                        box.innerHTML = `<p style="color:var(--text-muted); text-align:center; margin-top:auto; margin-bottom:auto;">Inicie uma conversa diretamente com o suporte.</p>`;
-                        return;
-                    }
-
-                    snapshot.forEach(doc => {
-                        const m = doc.data();
-                        const isClient = m.sender === 'client' || m.sender === currentUser.uid;
-                        const isSystem = m.sender === 'system';
-
-                        if (isSystem) {
-                            box.innerHTML += `
-                                <div style="align-self:center; background:rgba(229, 9, 20, 0.15); border:1px dashed var(--primary); padding:10px 14px; border-radius:12px; max-width:92%; font-size:0.82rem; color:#FFF; margin:6px 0;">
-                                    <div>${escapeHtml(m.text)}</div>
-                                </div>
-                            `;
-                        } else {
-                            box.innerHTML += `
-                                <div style="align-self:${isClient ? 'flex-end' : 'flex-start'}; background:${isClient ? 'var(--primary)' : '#1f1f2e'}; padding:10px 14px; border-radius:12px; max-width:85%; font-size:0.85rem; color:#FFF;">
-                                    <div>${escapeHtml(m.text)}</div>
-                                </div>
-                            `;
-                        }
-                    });
-                    box.scrollTop = box.scrollHeight;
-                });
-        }
-
-        async function sendClientMessage() {
-            if (!currentUser) return;
-            const input = document.getElementById('client-chat-input');
-            const text = input ? input.value.trim() : '';
-            if (!text) return;
-
-            input.value = '';
-            const userName = document.getElementById('prof-name').value.trim() || currentUser.displayName || 'Cliente VIP';
-
-            const batch = db.batch();
-            const msgRef = db.collection('chats').doc(currentUser.uid).collection('messages').doc();
-            const chatRef = db.collection('chats').doc(currentUser.uid);
-
-            batch.set(msgRef, {
-                sender: 'client',
-                text: text,
-                timestamp: firebase.firestore.FieldValue.serverTimestamp()
-            });
-
-            batch.set(chatRef, {
-                userName: userName,
-                userEmail: currentUser.email,
-                lastMessage: text,
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: true });
-
-            await batch.commit();
-        }
-
-        function downloadProductFile(productId) {
-            const prod = allProductsCache.find(p => String(p.id || p.product_id) === String(productId));
-            if (!prod) return;
-            const downloadUrl = prod.linkDownload || prod.linkCursoCompleto || prod.linkMaterial;
-            if (downloadUrl) {
-                window.open(downloadUrl, '_blank');
-                showToast('A iniciar download...', 'success');
-            } else {
-                showToast('Link de download indisponível. Contacte o suporte.', 'warning');
-            }
-        }
+        };
     </script>
 </body>
 </html>
