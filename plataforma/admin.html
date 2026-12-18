@@ -848,6 +848,33 @@
                         <button type="button" class="btn-action btn-secondary" onclick="addModuloUI()" style="font-size:0.75rem; padding:6px 12px;"><i class="fa-solid fa-plus"></i> Adicionar Módulo</button>
                     </div>
                     <div id="modulos-list" style="display:flex; flex-direction:column; gap:1rem;"></div>
+
+                    <!-- MATERIAIS DA FORMAÇÃO: DRUMKITS, PROGRAMAS E PLUGINS -->
+                    <div style="margin-top:1.5rem; padding-top:1.2rem; border-top:1px solid var(--border-color); display:flex; flex-direction:column; gap:1rem;">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                <label class="form-label" style="margin:0; color:var(--warning);"><i class="fa-solid fa-drum"></i> Drumkits da Formação</label>
+                                <button type="button" class="btn-action btn-secondary" onclick="addMaterialItemUI('drumkits-list', 'Nome do Drumkit', 'Link para baixar')" style="font-size:0.75rem; padding:5px 10px;"><i class="fa-solid fa-plus"></i> Adicionar Drumkit</button>
+                            </div>
+                            <div id="drumkits-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                        </div>
+
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                <label class="form-label" style="margin:0; color:var(--info);"><i class="fa-solid fa-laptop-code"></i> Programas da Formação</label>
+                                <button type="button" class="btn-action btn-secondary" onclick="addMaterialItemUI('programas-list', 'Nome do Programa', 'Link para baixar')" style="font-size:0.75rem; padding:5px 10px;"><i class="fa-solid fa-plus"></i> Adicionar Programa</button>
+                            </div>
+                            <div id="programas-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                        </div>
+
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                <label class="form-label" style="margin:0; color:var(--success);"><i class="fa-solid fa-plug"></i> Plugins da Formação</label>
+                                <button type="button" class="btn-action btn-secondary" onclick="addMaterialItemUI('plugins-list', 'Nome do Plugin', 'Link para baixar')" style="font-size:0.75rem; padding:5px 10px;"><i class="fa-solid fa-plus"></i> Adicionar Plugin</button>
+                            </div>
+                            <div id="plugins-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                        </div>
+                    </div>
                 </div>
 
                 <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:1rem;">
@@ -906,10 +933,10 @@
                 
                 <div style="background: rgba(255,255,255,0.02); border: 1px dashed var(--border-color); border-radius: var(--radius-md); padding: 1rem;">
                     <label class="form-label"><i class="fa-solid fa-image" style="color:var(--primary);"></i> Imagem / Capa (`imagem`)</label>
-                    <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:1rem; margin-bottom:8px;">
-                        <input type="text" id="p-imagem-url" class="search-input" placeholder="URL da Imagem ou caminho de pasta" oninput="previewImageUrl()">
-                        <input type="file" id="p-imagem-file" class="search-input" accept="image/*" style="padding: 8px 12px; cursor:pointer;" onchange="previewImageFile(event)">
-                    </div>
+                    <div style="display:flex; align-items:center; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow:hidden;">
+    <span style="padding: 12px 10px 12px 14px; background: rgba(255,255,255,0.06); color: var(--text-muted); font-size: 0.85rem; white-space:nowrap; border-right: 1px solid var(--border-color);">https://lonekenobeat.com/</span>
+    <input type="text" id="p-imagem-url" class="search-input" style="border:none; border-radius:0; background:transparent;" placeholder="ex: img/capa.jpg" oninput="previewImageUrl()">
+</div>
                     <div id="img-preview-container" style="display:none; align-items:center; gap:12px; margin-top:8px; background:rgba(0,0,0,0.4); padding:8px 12px; border-radius:8px;">
                         <img id="img-preview" src="" alt="Preview" style="width:45px; height:45px; object-fit:cover; border-radius:6px; border:1px solid var(--border-color);">
                         <span style="font-size:0.8rem; color:var(--text-muted);" id="img-preview-info">Pré-visualização da Capa</span>
@@ -1204,10 +1231,11 @@
     function appendAulaRow(container, aula) {
         const row = document.createElement('div');
         row.className = 'aula-row';
-        row.style.cssText = 'display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:6px;';
+        row.style.cssText = 'display:grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap:6px;';
         row.innerHTML = `
             <input type="text" class="search-input aula-titulo" placeholder="Título da aula" value="${escapeHtml(aula.titulo || '')}">
             <input type="text" class="search-input aula-url" placeholder="Link YouTube/Cloudinary" value="${escapeHtml(aula.videoUrl || aula.url || '')}">
+            <input type="text" class="search-input aula-download" placeholder="Link MediaFire (Baixar Vídeo)" value="${escapeHtml(aula.downloadUrl || '')}">
             <input type="text" class="search-input aula-mat" placeholder="Link material (opcional)" value="${escapeHtml(aula.materialUrl || '')}">
             <button type="button" class="btn-action btn-danger btn-icon-only" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
         `;
@@ -1223,6 +1251,7 @@
                 aulas.push({
                     titulo: aEl.querySelector('.aula-titulo').value.trim(),
                     videoUrl: aEl.querySelector('.aula-url').value.trim(),
+                    downloadUrl: aEl.querySelector('.aula-download').value.trim(),
                     materialUrl: aEl.querySelector('.aula-mat').value.trim()
                 });
             });
@@ -1231,8 +1260,41 @@
         return modulos;
     }
 
+    function addMaterialItemUI(containerId, nomePlaceholder, linkPlaceholder, item = { nome: '', link: '' }) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const row = document.createElement('div');
+        row.className = 'material-item-row';
+        row.style.cssText = 'display:grid; grid-template-columns: 1fr 1.5fr auto; gap:6px;';
+        row.innerHTML = `
+            <input type="text" class="search-input mat-nome" placeholder="${escapeHtml(nomePlaceholder)}" value="${escapeHtml(item.nome || '')}">
+            <input type="text" class="search-input mat-link" placeholder="${escapeHtml(linkPlaceholder)}" value="${escapeHtml(item.link || '')}">
+            <button type="button" class="btn-action btn-danger btn-icon-only" onclick="this.parentElement.remove()" title="Remover"><i class="fa-solid fa-xmark"></i></button>
+        `;
+        container.appendChild(row);
+    }
+
+    function getMaterialItemsData(containerId) {
+        const items = [];
+        document.querySelectorAll(`#${containerId} .material-item-row`).forEach(row => {
+            const nome = row.querySelector('.mat-nome').value.trim();
+            const link = row.querySelector('.mat-link').value.trim();
+            if (nome || link) items.push({ nome, link });
+        });
+        return items;
+    }
+
+
+    function buildFullImageUrl(raw) {
+        const val = String(raw || '').trim();
+        if (!val) return '';
+        if (val.startsWith('http://') || val.startsWith('https://') || val.startsWith('data:')) return val;
+        return 'https://lonekenobeat.com/' + val.replace(/^\/+/, '');
+    }
+
     function previewImageUrl() {
-        const url = document.getElementById('p-imagem-url').value.trim();
+        const raw = document.getElementById('p-imagem-url').value.trim();
+        const url = buildFullImageUrl(raw);
         const box = document.getElementById('img-preview-container');
         if (url) {
             document.getElementById('img-preview').src = url;
@@ -1253,7 +1315,7 @@
         reader.readAsDataURL(file);
     }
 
-    function openProductModal() {
+function openProductModal() {
         editingProductId = null;
         document.getElementById('modal-title-text').innerText = 'Cadastrar Novo Produto';
         ['p-titulo', 'p-linkCursoCompleto', 'p-product_id', 'p-slug', 'p-precoAntigo', 'p-precoAtual', 'p-linkCheckout', 'p-videoLink', 'p-linkMaterial', 'p-descricao', 'p-imagem-url'].forEach(id => {
@@ -1263,6 +1325,9 @@
         document.getElementById('p-vendas').value = 0;
         document.getElementById('p-destaque').value = 'false';
         document.getElementById('modulos-list').innerHTML = '';
+        document.getElementById('drumkits-list').innerHTML = '';
+        document.getElementById('programas-list').innerHTML = '';
+        document.getElementById('plugins-list').innerHTML = '';
         document.getElementById('img-preview-container').style.display = 'none';
         toggleCursosSection();
         document.getElementById('product-modal').style.display = 'flex';
@@ -1292,10 +1357,13 @@
         document.getElementById('p-linkMaterial').value = p.linkMaterial || '';
         document.getElementById('p-destaque').value = String(Boolean(p.destaque));
         document.getElementById('p-descricao').value = p.descricao || '';
-        document.getElementById('p-imagem-url').value = p.imagem || '';
+        document.getElementById('p-imagem-url').value = String(p.imagem || '').replace(/^https?:\/\/(www\.)?lonekenobeat\.com\//i, '');
         previewImageUrl();
         toggleCursosSection();
         (p.modulos || []).forEach(m => addModuloUI(m));
+        (p.materiaisDrumkits || []).forEach(item => addMaterialItemUI('drumkits-list', 'Nome do Drumkit', 'Link para baixar', item));
+        (p.materiaisProgramas || []).forEach(item => addMaterialItemUI('programas-list', 'Nome do Programa', 'Link para baixar', item));
+        (p.materiaisPlugins || []).forEach(item => addMaterialItemUI('plugins-list', 'Nome do Plugin', 'Link para baixar', item));
     }
 
     async function saveProduct() {
@@ -1319,8 +1387,11 @@
             linkMaterial: document.getElementById('p-linkMaterial').value.trim(),
             destaque: document.getElementById('p-destaque').value === 'true',
             descricao: document.getElementById('p-descricao').value.trim(),
-            imagem: document.getElementById('p-imagem-url').value.trim(),
+            imagem: buildFullImageUrl(document.getElementById('p-imagem-url').value),
             modulos: getModulosData(),
+            materiaisDrumkits: getMaterialItemsData('drumkits-list'),
+            materiaisProgramas: getMaterialItemsData('programas-list'),
+            materiaisPlugins: getMaterialItemsData('plugins-list'),
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
 
@@ -1335,7 +1406,7 @@
         closeProductModal();
         loadProducts();
     }
-
+    
     async function deleteProduct(id) {
         await db.collection('produtos').doc(id).delete();
         showToast('Produto removido.', 'info');
