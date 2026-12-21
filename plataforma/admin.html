@@ -971,6 +971,7 @@
     let editingProductId = null;
     let currentBillingFilter = 'day';
     let activeChatUserId = null;
+    let activeChatUnsubscribe = null;
     let cachedProducts = [];
     let cachedUsers = [];
 
@@ -1322,6 +1323,7 @@ function openProductModal() {
             const el = document.getElementById(id);
             if (el) el.value = '';
         });
+        document.getElementById('p-categoria').value = 'cursos';
         document.getElementById('p-vendas').value = 0;
         document.getElementById('p-destaque').value = 'false';
         document.getElementById('modulos-list').innerHTML = '';
@@ -1570,8 +1572,12 @@ function openProductModal() {
 
     function openAdminChat(chatId, label) {
         activeChatUserId = chatId;
+        if (typeof activeChatUnsubscribe === 'function') {
+            activeChatUnsubscribe();
+            activeChatUnsubscribe = null;
+        }
         document.getElementById('chat-header').innerText = `Conversa com: ${label}`;
-        db.collection('chats').doc(chatId).collection('messages').orderBy('createdAt', 'asc').onSnapshot(snap => {
+        activeChatUnsubscribe = db.collection('chats').doc(chatId).collection('messages').orderBy('createdAt', 'asc').onSnapshot(snap => {
             const box = document.getElementById('chat-messages');
             box.innerHTML = '';
             snap.forEach(doc => {
@@ -1641,6 +1647,7 @@ function openProductModal() {
         // 1. DISPARO AUTOMÁTICO DE NOTIFICAÇÃO AO CADASTRAR OU ATUALIZAR LINKS DE PRODUTOS
         const _originalSaveProduct = saveProduct;
         saveProduct = async function() {
+            if (!db) return;
             const isEditing = Boolean(editingProductId);
             const targetEditId = editingProductId;
             const titulo = document.getElementById('p-titulo').value.trim();
