@@ -418,11 +418,6 @@
         .bump-price { font-size: 0.82rem; font-weight: 700; color: var(--success); display: block; }
         .bump-checkbox { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; border-radius: 4px; }
 
-        .discount-container-panel { background: rgba(245, 158, 11, 0.08); border: 1px dashed var(--warning); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem; text-align: center; }
-        .btn-apply-discount { width: 100%; background: var(--warning); color: #000; border: none; padding: 0.85rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.88rem; font-family: var(--font-main); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: var(--transition); box-shadow: 0 4px 15px rgba(245, 158, 11, 0.2); }
-        .btn-apply-discount:hover { background: #d98206; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3); }
-        .btn-apply-discount.applied { background: var(--success); color: var(--white); cursor: not-allowed; transform: none; box-shadow: none; }
-
         .total-container-box { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--card-border); }
         .total-row { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-heading); margin-bottom: 0.75rem; }
         .total-row span { font-size: 0.95rem; color: var(--text-secondary); font-weight: 500; }
@@ -519,7 +514,7 @@
 
     <!-- BANNER DE TEMPORIZADOR DE PROMOÇÃO SINCRONIZADO -->
     <div class="checkout-promo-banner">
-        <span><i class="fa-solid fa-fire-flame-curved"></i> PROMOÇÃO EXCLUSIVA: Garanta seus produtos com desconto antes que expire dia <strong class="promo-date-str">--</strong> às 00h!</span>
+        <span><i class="fa-solid fa-fire-flame-curved"></i> OFERTA POR TEMPO LIMITADO: Garanta seus produtos antes que expire dia <strong class="promo-date-str">--</strong> às 00h!</span>
         <span class="promo-clock-str promo-clock-box">00h 00m 00s</span>
     </div>
 
@@ -602,7 +597,7 @@
                             <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.8rem; margin-bottom: 0.2rem; font-weight: 600;">TITULAR DA CONTA:</p>
                             <p style="font-size: 0.95rem; color: var(--white); font-weight: 700; text-transform: uppercase;">JOSÉ EDUARDO LONEKE</p>
                             
-                            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.8rem; font-weight: 600;">NÚMERO IBAN:</p>
+                            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.8rem; margin-bottom: 0.2rem; font-weight: 600;">NÚMERO IBAN:</p>
                             <div class="iban-display-box">
                                 <span class="iban-number" id="displayIbanFormatted">AO06 0040 0000 6562 1494 1019 2</span>
                                 <button type="button" class="btn-copy-iban" onclick="copyCurrentIban()">
@@ -638,10 +633,10 @@
                             <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.2rem; font-weight: 600;">TITULAR DA CONTA WISE:</p>
                             <p style="font-size: 0.95rem; color: var(--white); font-weight: 700; text-transform: uppercase;">José Eduardo Loneke</p>
 
-                            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.8rem; font-weight: 600;">MOEDA ACEITE:</p>
+                            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.8rem; margin-bottom: 0.2rem; font-weight: 600;">MOEDA ACEITE:</p>
                             <p style="font-size: 0.9rem; color: var(--success); font-weight: 700;">EURO (€)</p>
                             
-                            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.8rem; font-weight: 600;">IBAN (WISE - BÉLGICA):</p>
+                            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.8rem; margin-bottom: 0.2rem; font-weight: 600;">IBAN (WISE - BÉLGICA):</p>
                             <div class="iban-display-box">
                                 <span class="iban-number">BE83 9675 7696 0915</span>
                                 <button type="button" class="btn-copy-iban" onclick="copyWiseIban()">
@@ -702,16 +697,6 @@
                     <div id="orderBumpContainer" class="order-bump-container" style="display: none;">
                         <h3 class="bump-title"><i class="fa-solid fa-bolt" style="color: var(--warning);"></i> Oferta <span>Especial</span></h3>
                         <div id="bumpItemsList"></div>
-                    </div>
-                    
-                    <!-- BOTÃO DE DESCONTO: ATIVADO A PARTIR DE 2 PRODUTOS -->
-                    <div id="discountActionContainer" class="discount-container-panel" style="display: none;">
-                        <p style="font-size: 0.82rem; margin-bottom: 0.75rem; color: var(--warning); font-weight: 600;">
-                            🎉 Tem 2 ou mais produtos no carrinho! Qualifica-se para 10% de desconto!
-                        </p>
-                        <button type="button" id="btnApplyDiscount25" class="btn-apply-discount">
-                            <i class="fa-solid fa-percent"></i> Aplicar Desconto de 10%
-                        </button>
                     </div>
 
                     <div class="total-container-box">
@@ -786,7 +771,6 @@
     let apiProductsMap = {}; 
     const EXCHANGE_RATE = 500; 
 
-    let discountApplied = false;
     let originalTotalKz = 0;
     let selectedFileBase64 = null;
     let isFileValidated = false;
@@ -835,9 +819,6 @@
         initPaymentSelector();
         renderOrderBumps();
 
-        const btnDiscount = document.getElementById("btnApplyDiscount25");
-        if(btnDiscount) btnDiscount.addEventListener("click", triggerDiscountCalculation);
-        
         const btnPlaceOrder = document.getElementById("btnPlaceOrder");
         if(btnPlaceOrder) btnPlaceOrder.addEventListener("click", handleMainCheckoutClick);
     });
@@ -928,7 +909,6 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
 
-                    // Retorna Base64 JPEG leve (~100KB-150KB)
                     const compressedBase64 = canvas.toDataURL('image/jpeg', quality);
                     resolve(compressedBase64);
                 };
@@ -951,7 +931,7 @@
         return match ? match[0] : null;
     }
 
-    // VERIFICAÇÃO DE DUPLICAÇÃO DE COMPROVATIVO NO FIREBASE (DATA + HORA + VALOR OU ASSINATURA)
+    // VERIFICAÇÃO DE DUPLICAÇÃO DE COMPROVATIVO NO FIREBASE
     async function checkReceiptDuplicationInFirestore(signature, dateTimeStr) {
         if (!window.firebaseDb || !window.firebaseCollection || !window.firebaseGetDocs || !window.firebaseQuery || !window.firebaseWhere) {
             return false;
@@ -997,22 +977,18 @@
         try {
             if (statusEl) statusEl.innerText = "⚡ A otimizar imagem do comprovativo...";
             
-            // 1. COMPRESSÃO AUTOMÁTICA EM MILISSEGUNDOS
             const compressedBase64 = await compressAndScaleImage(file, 1000, 0.75);
             selectedFileBase64 = compressedBase64;
 
             if (statusEl) statusEl.innerText = "🔍 A analisar dados do comprovativo (OCR)...";
 
-            // 2. EXECUÇÃO ULTRARRÁPIDA DO OCR NA IMAGEM OPTIMIZADA
             const result = await Tesseract.recognize(selectedFileBase64, 'por');
             const rawOCR = result.data.text || "";
             const cleanOCR = normalizeText(rawOCR);
 
-            // 3. VERIFICAÇÃO DO NOME DO TITULAR
             const hasName = cleanOCR.includes("LONEKE") || 
                             (cleanOCR.includes("JOSE") && cleanOCR.includes("EDUARDO"));
 
-            // 4. VERIFICAÇÃO DO IBAN / BANCO
             let hasIban = false;
             if (method === 'wise') {
                 hasIban = cleanOCR.includes("BE83") || cleanOCR.includes("9675") || cleanOCR.includes("7696") || cleanOCR.includes("0915") || cleanOCR.includes("WISE");
@@ -1020,7 +996,6 @@
                 hasIban = cleanOCR.includes("0040") || cleanOCR.includes("6562") || cleanOCR.includes("1494") || cleanOCR.includes("1019") || cleanOCR.includes("BAI");
             }
 
-            // 5. VERIFICAÇÃO DO VALOR TOTAL
             const expectedTotal = getExpectedNumericTotal(method);
             const expectedDigits = expectedTotal.toString();
             const cleanDigitsOCR = cleanOCR.replace(/\D/g, '');
@@ -1029,7 +1004,6 @@
                               cleanOCR.includes(expectedTotal.toLocaleString('pt-PT')) || 
                               cleanDigitsOCR.includes(expectedDigits);
 
-            // 6. EXTRAÇÃO DE DATA E HORA
             const extractedDate = extractDateFromOCR(rawOCR);
             const extractedTime = extractTimeFromOCR(rawOCR);
             const fullDateTime = (extractedDate && extractedTime) ? `${extractedDate} ${extractedTime}` : (extractedDate || extractedTime || null);
@@ -1045,7 +1019,6 @@
                 signature: receiptSig
             };
 
-            // 7. VERIFICAÇÃO DE DUPLICADOS NO FIRESTORE
             const isDuplicate = await checkReceiptDuplicationInFirestore(receiptSig, fullDateTime);
 
             if (isDuplicate) {
@@ -1062,7 +1035,6 @@
                 return;
             }
 
-            // VALIDAÇÃO FINAL DOS CRITÉRIOS (NOME + VALOR)
             if (hasName && hasAmount) {
                 isFileValidated = true;
                 if (statusEl) statusEl.innerText = `✅ ${file.name} (Validado Instantaneamente O.K.)`;
@@ -1282,7 +1254,6 @@
         const container = document.getElementById("summaryItemsContainer");
         const displayKz = document.getElementById("valTotalKz");
         const displayEur = document.getElementById("valTotalEur");
-        const discountContainer = document.getElementById("discountActionContainer");
         const btnPlaceOrder = document.getElementById("btnPlaceOrder");
 
         if (typeof orderBumpProdutos !== 'undefined' && Array.isArray(orderBumpProdutos)) {
@@ -1298,7 +1269,6 @@
             container.innerHTML = `<p style="color: var(--text-secondary); text-align:center; padding: 2rem 0;">O seu carrinho está vazio.</p>`;
             displayKz.innerText = "0,00 Kz";
             displayEur.innerText = "0,00 €";
-            if(discountContainer) discountContainer.style.display = "none";
             if(btnPlaceOrder) {
                 btnPlaceOrder.disabled = true;
                 btnPlaceOrder.style.opacity = "0.3";
@@ -1328,31 +1298,8 @@
             `;
         }).join('');
 
-        const totalItemsCount = cart.reduce((acc, current) => acc + current.quantity, 0);
-
-        if (totalItemsCount >= 2) {
-            if(discountContainer) discountContainer.style.display = "block";
-            const btnApply = document.getElementById("btnApplyDiscount25");
-            if (btnApply) {
-                if (!discountApplied) {
-                    btnApply.disabled = false;
-                    btnApply.className = "btn-apply-discount";
-                    btnApply.style.cursor = "pointer";
-                    btnApply.innerHTML = `<i class="fa-solid fa-percent"></i> Aplicar Desconto de 10%`;
-                } else {
-                    btnApply.disabled = true;
-                    btnApply.className = "btn-apply-discount applied";
-                    btnApply.style.cursor = "not-allowed";
-                    btnApply.innerHTML = `<i class="fa-solid fa-circle-check"></i> Desconto de 10% Aplicado!`;
-                }
-            }
-        } else {
-            if(discountContainer) discountContainer.style.display = "none";
-            discountApplied = false;
-        }
-
-        let totalCalculadoKz = discountApplied ? (originalTotalKz * 0.90) : originalTotalKz;
-        let totalCalculadoEur = totalCalculadoKz / EXCHANGE_RATE;
+        const totalCalculadoKz = originalTotalKz;
+        const totalCalculadoEur = totalCalculadoKz / EXCHANGE_RATE;
 
         displayKz.innerText = `${totalCalculadoKz.toLocaleString('pt-AO', {minimumFractionDigits: 2, maximumFractionDigits: 2})} Kz`;
         displayEur.innerText = `${totalCalculadoEur.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2})} € / $`;
@@ -1391,22 +1338,6 @@
         showToast(`"${itemRemovido.titulo}" foi removido do seu pedido.`, "info");
         const checkboxCorrespondente = document.getElementById(`chk-${itemRemovido.id}`);
         if (checkboxCorrespondente) checkboxCorrespondente.checked = false;
-        loadCartData();
-    }
-
-    function triggerDiscountCalculation() {
-        const totalItemsCount = cart.reduce((acc, current) => acc + current.quantity, 0);
-        if (totalItemsCount < 2) return;
-        
-        discountApplied = true;
-        const btn = document.getElementById("btnApplyDiscount25");
-        if(btn) {
-            btn.className = "btn-apply-discount applied";
-            btn.innerHTML = `<i class="fa-solid fa-circle-check"></i> Desconto de 10% Aplicado!`;
-            btn.disabled = true;
-            btn.style.cursor = "not-allowed";
-        }
-        showToast("Desconto de 10% aplicado com sucesso!", "success");
         loadCartData();
     }
 
@@ -1648,7 +1579,6 @@
                 const itemsSummaryStr = cart.map(item => `${item.titulo} (x${item.quantity})`).join("; ");
                 const primaryItem = cart[0] || {};
 
-                // Registo otimizado com a assinatura e data do comprovativo
                 const orderTransactionData = {
                     orderId: orderId,
                     transactionId: orderId,
