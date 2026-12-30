@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Catálogo de Produtos | Loneke no Beat Premium Infoproducts</title>
-    <meta name="description" content="Explore nosso catálogo de Beats, Drum Kits, Loop Kits, FLPs, Plugins e Cursos Exclusivos criados por Loneke no Beat. Efetue seu download imediato.">
-    <meta name="keywords" content="beats, drum kits, loop kits, flp, cursos de produção musical, plugins vst, loneke no beat">
+    <meta name="description" content="Explore nosso catálogo de Drum Kits, Drumkits dos Artistas, FLPs, E-books e Cursos Exclusivos criados por Loneke no Beat. Efetue seu download imediato.">
+    <meta name="keywords" content="drum kits, drumkits dos artistas, flp, ebooks, cursos de produção musical, loneke no beat">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://lonekenobeat.com/catalogo.html">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -810,31 +810,21 @@
                 <div class="filter-section">
                     <div class="search-bar-container">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="catalogSearch" class="search-input" placeholder="O que você está procurando hoje? (Ex: Trap, 808, Mixagem...)">
+                        <input type="text" id="catalogSearch" class="search-input" placeholder="O que você está procurando hoje? (Ex: Drumkit, FLP, E-book, Curso...)">
                     </div>
                     <div class="category-tabs" id="categoryTabs">
                         <button class="tab-btn active" data-category="all">Todos os Produtos</button>
                         <button class="tab-btn" data-category="drumkits">Drum Kits</button>
-                        <button class="tab-btn" data-category="plugins">Plugins, Livrarias & Daw</button>
+                        <button class="tab-btn" data-category="drumkitsdosartistas">Drumkits dos Artistas</button>
                         <button class="tab-btn" data-category="flp">FLP</button>
+                        <button class="tab-btn" data-category="ebooks">E-books</button>
                         <button class="tab-btn" data-category="cursos">Cursos</button>
-                        <button class="tab-btn" data-category="drumkitsdosartistas">Drumkits dos Artista</button>
 
                         <!-- Sub-filtro Dinâmico para Drum Kits -->
                         <select id="drumkitSubFilter" class="plugin-select-filter" onchange="onDrumkitSubFilterChange(this.value)">
                             <option value="todos">Todos os Drumkits</option>
                             <option value="com_aulas">Drumkits com Aulas</option>
                             <option value="sem_aulas">Drumkits sem Aulas</option>
-                        </select>
-
-                        <!-- Sub-filtro Dinâmico para Plugins, Livrarias & DAW -->
-                        <select id="pluginSubFilter" class="plugin-select-filter" onchange="onPluginSubFilterChange(this.value)">
-                            <option value="todos">Todos os Plugins & DAWs</option>
-                            <option value="mix_master">Mix & Master (VST)</option>
-                            <option value="instrumentos">Instrumentos (VSTi)</option>
-                            <option value="kontakt">Livrarias Kontakt</option>
-                            <option value="daw">DAWs</option>
-                            <option value="mac">Plugins & DAW para Mac</option>
                         </select>
 
                         <!-- Sub-filtro Dinâmico para FLP -->
@@ -886,11 +876,10 @@
             <div class="footer-links">
                 <h7>Categorias</h7>
                 <ul>
-                    <li><a href="catalogo.html?cat=beats">Beats</a></li>
                     <li><a href="catalogo.html?cat=drumkits">Drum Kits</a></li>
                     <li><a href="catalogo.html?cat=drumkitsdosartistas">Drum Kits dos Artistas</a></li>
-                    <li><a href="catalogo.html?cat=plugins">Plugins & DAWs</a></li>
                     <li><a href="catalogo.html?cat=flp">FLP Projects</a></li>
+                    <li><a href="catalogo.html?cat=ebooks">E-books</a></li>
                     <li><a href="catalogo.html?cat=cursos">Cursos Online</a></li>
                 </ul>
             </div>
@@ -941,7 +930,6 @@
     const ITEMS_PER_PAGE = 20;
     let currentPage = 1;
     let selectedCategory = 'all';
-    let pluginSubGroup = 'todos';
     let drumkitSubGroup = 'todos';
     let flpSubGroup = 'todos';
     let filterSearchQuery = '';
@@ -963,6 +951,21 @@
         { nome: "Valdemar Luís", forma: "Multicaixa Express", valor: "60.000 Kz" },
         { nome: "Djamila Diogo", forma: "Referência Bancária", valor: "18.500 Kz" }
     ];
+
+    // ==========================================
+    // FILTRO DE CATEGORIAS PERMITIDAS
+    // ==========================================
+    function isAllowedProduct(prod) {
+        const normProdCat = (prod.categoria || '').toLowerCase().replace(/[\s\-]+/g, '');
+        return (
+            normProdCat.includes('drumkit') ||
+            normProdCat.includes('artista') ||
+            normProdCat.includes('flp') ||
+            normProdCat.includes('flstudio') ||
+            normProdCat.includes('ebook') ||
+            normProdCat.includes('curso')
+        );
+    }
 
     // ==========================================
     // LÓGICA DO TEMPORIZADOR DE PROMOÇÃO PERPÉTUO
@@ -987,7 +990,7 @@
     async function carregarProdutosDoFirebase() {
         try {
             const snapshot = await db.collection("produtos").get();
-            produtos = snapshot.docs.map(doc => {
+            const allProducts = snapshot.docs.map(doc => {
                 const data = doc.data();
                 return {
                     id: data.id || doc.id,
@@ -1003,6 +1006,8 @@
                     linkCheckout: data.linkCheckout || ''
                 };
             });
+            // Mantém apenas FLP, Drumkits, Drumkits dos Artistas, E-books e Cursos
+            produtos = allProducts.filter(isAllowedProduct);
         } catch (error) {
             console.error("Erro ao buscar produtos do Firebase:", error);
             produtos = [];
@@ -1018,7 +1023,6 @@
             selectedCategory, 
             filterSearchQuery, 
             currentPage, 
-            pluginSubGroup, 
             drumkitSubGroup, 
             flpSubGroup 
         }));
@@ -1037,6 +1041,8 @@
         const productParam = urlParams.get('produto') || urlParams.get('id');
         const categoryParam = urlParams.get('cat');
 
+        const allowedTabs = ['all', 'drumkits', 'drumkitsdosartistas', 'flp', 'ebooks', 'cursos'];
+
         if (productParam) {
             let prod = produtos.find(p => slugify(p.titulo) === productParam) || produtos.find(p => String(p.id) === String(productParam));
             renderProductDetailPage(prod ? prod.id : null);
@@ -1045,16 +1051,24 @@
             if (savedState) {
                 try {
                     const state = JSON.parse(savedState);
-                    if (state.selectedCategory) selectedCategory = state.selectedCategory;
+                    if (state.selectedCategory && allowedTabs.includes(state.selectedCategory)) {
+                        selectedCategory = state.selectedCategory;
+                    }
                     if (state.filterSearchQuery !== undefined) filterSearchQuery = state.filterSearchQuery;
                     if (state.currentPage) currentPage = state.currentPage;
-                    if (state.pluginSubGroup) pluginSubGroup = state.pluginSubGroup;
                     if (state.drumkitSubGroup) drumkitSubGroup = state.drumkitSubGroup;
                     if (state.flpSubGroup) flpSubGroup = state.flpSubGroup;
                 } catch(e) {}
             }
 
-            if (categoryParam) selectedCategory = categoryParam.toLowerCase();
+            if (categoryParam) {
+                const normCat = categoryParam.toLowerCase().replace(/[\s\-]+/g, '');
+                if (allowedTabs.includes(normCat)) {
+                    selectedCategory = normCat;
+                } else {
+                    selectedCategory = 'all';
+                }
+            }
 
             initCatalogEvents();
             updateActiveTabUI(selectedCategory);
@@ -1159,13 +1173,6 @@
         });
     }
 
-    function onPluginSubFilterChange(val) {
-        pluginSubGroup = val;
-        currentPage = 1;
-        saveCatalogState();
-        renderCatalogEngine();
-    }
-
     function onDrumkitSubFilterChange(val) {
         drumkitSubGroup = val;
         currentPage = 1;
@@ -1182,7 +1189,6 @@
 
     function updateActiveTabUI(category) {
         const tabs = document.querySelectorAll("#categoryTabs .tab-btn");
-        const pluginSubFilter = document.getElementById("pluginSubFilter");
         const drumkitSubFilter = document.getElementById("drumkitSubFilter");
         const flpSubFilter = document.getElementById("flpSubFilter");
 
@@ -1195,11 +1201,9 @@
         });
 
         // Alternância visível dos sub-filtros
-        if (pluginSubFilter) pluginSubFilter.style.display = (category === 'plugins') ? 'inline-block' : 'none';
         if (drumkitSubFilter) drumkitSubFilter.style.display = (category === 'drumkits' || category === 'drumkitsdosartistas') ? 'inline-block' : 'none';
         if (flpSubFilter) flpSubFilter.style.display = (category === 'flp') ? 'inline-block' : 'none';
 
-        if (pluginSubFilter) pluginSubFilter.value = pluginSubGroup;
         if (drumkitSubFilter) drumkitSubFilter.value = drumkitSubGroup;
         if (flpSubFilter) flpSubFilter.value = flpSubGroup;
     }
@@ -1209,7 +1213,7 @@
         if (!grid) return;
 
         let filteredProducts = produtos.filter(prod => {
-            const normProdCat = (prod.categoria || '').toLowerCase().replace(/\s+/g, '');
+            const normProdCat = (prod.categoria || '').toLowerCase().replace(/[\s\-]+/g, '');
             const prodTipo = (prod.tipoPlugin || prod.subcategoria || '').toLowerCase();
             const prodTitulo = (prod.titulo || '').toLowerCase();
             const prodDesc = (prod.descricao || '').toLowerCase();
@@ -1217,23 +1221,7 @@
             let matchCategory = false;
 
             if (selectedCategory === 'all') {
-                matchCategory = true;
-            } else if (selectedCategory === 'plugins') {
-                if (normProdCat.includes('plugin') || normProdCat.includes('livraria') || normProdCat.includes('daw') || normProdCat.includes('vst')) {
-                    if (pluginSubGroup === 'todos') {
-                        matchCategory = true;
-                    } else if (pluginSubGroup === 'mix_master') {
-                        matchCategory = prodTipo.includes('mix') || normProdCat.includes('mix');
-                    } else if (pluginSubGroup === 'instrumentos') {
-                        matchCategory = prodTipo.includes('instrumento') || normProdCat.includes('vsti') || prodTipo.includes('vsti');
-                    } else if (pluginSubGroup === 'kontakt') {
-                        matchCategory = prodTipo.includes('kontakt') || normProdCat.includes('kontakt') || prodTitulo.includes('kontakt') || prodDesc.includes('kontakt');
-                    } else if (pluginSubGroup === 'daw') {
-                        matchCategory = prodTipo.includes('daw') || normProdCat.includes('daw') || prodTitulo.includes('daw') || prodDesc.includes('daw') || prodTitulo.includes('fl studio') || prodTitulo.includes('cubase') || prodTitulo.includes('logic') || prodTitulo.includes('ableton');
-                    } else if (pluginSubGroup === 'mac') {
-                        matchCategory = prodTipo.includes('mac') || normProdCat.includes('mac') || prodTipo.includes('apple') || prodTitulo.includes('mac') || prodDesc.includes('mac') || prodTitulo.includes('macos') || prodDesc.includes('macos');
-                    }
-                }
+                matchCategory = isAllowedProduct(prod);
             } else if (selectedCategory === 'drumkits' || selectedCategory === 'drumkitsdosartistas') {
                 const isDrumkitMatch = (selectedCategory === 'drumkits') 
                     ? (normProdCat === 'drumkits' || normProdCat === 'drumkit') 
@@ -1249,7 +1237,7 @@
                     }
                 }
             } else if (selectedCategory === 'flp') {
-                if (normProdCat.includes('flp') || normProdCat.includes('fl studio')) {
+                if (normProdCat.includes('flp') || normProdCat.includes('flstudio')) {
                     if (flpSubGroup === 'todos') {
                         matchCategory = true;
                     } else if (flpSubGroup === 'melodia') {
@@ -1274,8 +1262,10 @@
                         matchCategory = prodTipo.includes('drill') || prodTipo.includes('rnb') || prodTitulo.includes('drill') || prodTitulo.includes('r&b');
                     }
                 }
-            } else {
-                matchCategory = normProdCat.includes(selectedCategory);
+            } else if (selectedCategory === 'ebooks') {
+                matchCategory = normProdCat.includes('ebook');
+            } else if (selectedCategory === 'cursos') {
+                matchCategory = normProdCat.includes('curso');
             }
 
             const matchSearch = prod.titulo.toLowerCase().includes(filterSearchQuery) || 
@@ -1352,8 +1342,7 @@
             else videoEmbedUrl = rawVideoUrl;
         }
 
-        const isBeat = prod.categoria.toLowerCase().includes('beat');
-        const permiteParcelas = !isBeat && prod.categoria.toLowerCase().includes('curso') && prod.precoAtual >= 10000;
+        const permiteParcelas = prod.categoria.toLowerCase().includes('curso') && prod.precoAtual >= 10000;
 
         main.innerHTML = `
             <section class="section-padding" style="padding-top: 140px;">
@@ -1381,29 +1370,6 @@
                             </div>
 
                             <div style="background: rgba(255,255,255,0.02); padding: 2rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.04); margin-bottom: 2rem;">
-                                ${isBeat ? `
-                                <div class="payment-plans-wrapper">
-                                    <div class="payment-plans-title"><i class="fa-solid fa-compact-disc"></i> Escolha a Licença do Beat:</div>
-                                    <div class="plans-grid-buttons" style="grid-template-columns: 1fr; gap: 0.5rem;">
-                                        <button type="button" id="license-basic" class="btn-plan-select active" onclick="selectBeatLicense('${prod.id}', 'basic', 5000)">
-                                            <strong>Basic Lease (5.000 Kz)</strong><span>Inclui: MP3</span>
-                                        </button>
-                                        <button type="button" id="license-standard" class="btn-plan-select" onclick="selectBeatLicense('${prod.id}', 'standard', 7500)">
-                                            <strong>Standard Lease (7.500 Kz)</strong><span>Inclui: MP3 + WAV</span>
-                                        </button>
-                                        <button type="button" id="license-premium" class="btn-plan-select" onclick="selectBeatLicense('${prod.id}', 'premium', 15000)">
-                                            <strong>Premium Lease (15.000 Kz)</strong><span>Inclui: MP3 + WAV + Stems</span>
-                                        </button>
-                                        <button type="button" id="license-unlimited" class="btn-plan-select" onclick="selectBeatLicense('${prod.id}', 'unlimited', 30000)">
-                                            <strong>Unlimited Lease (Uso comercial alargado)</strong><span>Inclui: Uso comercial alargado</span>
-                                        </button>
-                                        <button type="button" id="license-exclusive" class="btn-plan-select" onclick="selectBeatLicense('${prod.id}', 'exclusive', 100000)">
-                                            <strong>Exclusive License (100.000 Kz)</strong><span>Inclui: Exclusividade total</span>
-                                        </button>
-                                    </div>
-                                </div>
-                                ` : ''}
-
                                 ${permiteParcelas ? `
                                 <div class="payment-plans-wrapper">
                                     <div class="payment-plans-title"><i class="fa-solid fa-credit-card"></i> Opções de Pagamento:</div>
@@ -1420,10 +1386,10 @@
 
                                 <div style="display:flex; flex-direction:column; gap:0.2rem; margin-bottom:1.5rem;">
                                     ${prod.precoAntigo ? `<span style="text-decoration: line-through; color: #666; font-size: 1.1rem;">De ${prod.precoAntigo.toLocaleString('pt-AO')} Kz</span>` : ''}
-                                    <span id="detailPriceDisplay" style="font-family: var(--font-montserrat); font-size: 2.5rem; font-weight: 700; color: #FFD700;">Por ${isBeat ? '5.000' : prod.precoAtual.toLocaleString('pt-AO')} Kz</span>
+                                    <span id="detailPriceDisplay" style="font-family: var(--font-montserrat); font-size: 2.5rem; font-weight: 700; color: #FFD700;">Por ${prod.precoAtual.toLocaleString('pt-AO')} Kz</span>
                                 </div>
                                 <div style="display: flex; flex-direction: column; gap: 1rem;">
-                                    <button id="detailCartBtn" class="btn btn-primary" style="width: 100%; padding: 1.2rem; border-radius: 12px; font-size: 1.1rem;" onclick="addItemToCart(event, '${prod.id}', 1 ${isBeat ? ", 'basic', 5000" : ""})">
+                                    <button id="detailCartBtn" class="btn btn-primary" style="width: 100%; padding: 1.2rem; border-radius: 12px; font-size: 1.1rem;" onclick="addItemToCart(event, '${prod.id}', 1)">
                                         <i class="fa-solid fa-cart-shopping"></i> Adicionar ao Carrinho
                                     </button>
                                 </div>
@@ -1451,25 +1417,6 @@
         updatePromoTimers();
     }
 
-    function selectBeatLicense(id, licenseType, price) {
-        const prod = produtos.find(p => String(p.id) === String(id));
-        if (!prod) return;
-
-        ['basic', 'standard', 'premium', 'unlimited', 'exclusive'].forEach(l => {
-            const btn = document.getElementById(`license-${l}`);
-            if(btn) btn.classList.remove('active');
-        });
-
-        const activeBtn = document.getElementById(`license-${licenseType}`);
-        if(activeBtn) activeBtn.classList.add('active');
-
-        const priceDisplay = document.getElementById('detailPriceDisplay');
-        const cartBtn = document.getElementById('detailCartBtn');
-
-        if(priceDisplay) priceDisplay.innerHTML = `Por ${price.toLocaleString('pt-AO')} Kz`;
-        if(cartBtn) cartBtn.setAttribute('onclick', `addItemToCart(event, '${prod.id}', 1, '${licenseType}', ${price})`);
-    }
-
     function selectPaymentPlan(id, plan) {
         const prod = produtos.find(p => String(p.id) === String(id));
         if (!prod) return;
@@ -1493,34 +1440,24 @@
         }
     }
 
-    function addItemToCart(event, id, prestacoes = 1, licenseType = null, customPrice = null) {
+    function addItemToCart(event, id, prestacoes = 1) {
         event.stopPropagation();
         let cart = JSON.parse(localStorage.getItem('loneke_cart')) || [];
         const productSelected = produtos.find(p => String(p.id) === String(id));
         if (!productSelected) return;
 
         let cartItemId = `${id}`;
-        let precoFinal = customPrice !== null ? customPrice : productSelected.precoAtual;
+        let precoFinal = productSelected.precoAtual;
         let tituloFinal = productSelected.titulo;
         
         if (prestacoes === 2) {
             cartItemId = `${id}_p2`;
             precoFinal = (productSelected.precoAtual / 2) + 500;
             tituloFinal += " (1ª Prestação)";
-        } else if (licenseType) {
-            cartItemId = `${id}_${licenseType}`;
-            const licenseNames = {
-                'basic': 'Basic Lease (MP3)',
-                'standard': 'Standard Lease (MP3 + WAV)',
-                'premium': 'Premium Lease (MP3 + WAV + Stems)',
-                'unlimited': 'Unlimited Lease (Uso comercial alargado)',
-                'exclusive': 'Exclusive License (Exclusividade)'
-            };
-            tituloFinal += ` [${licenseNames[licenseType] || licenseType}]`;
         }
 
         if (cart.some(item => item.id === cartItemId)) {
-            showNotification("Este item com esta licença já se encontra no carrinho!", "fa-circle-exclamation");
+            showNotification("Este item já se encontra no carrinho!", "fa-circle-exclamation");
             return;
         }
 
