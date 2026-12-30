@@ -390,7 +390,7 @@
                 <span id="sidebar-pending-badge" style="background:var(--warning); color:#000; font-weight:800; font-size:0.72rem; padding:2px 8px; border-radius:10px; margin-left:auto; display:none;">0</span>
             </div>
             <div class="menu-item" onclick="switchView('products', this)">
-                <i class="fa-solid fa-box-archive"></i> Produtos & Beats
+                <i class="fa-solid fa-box-archive"></i> Produtos do Catálogo
             </div>
             <div class="menu-item" onclick="switchView('promo-notifications', this)">
                 <i class="fa-solid fa-bullhorn" style="color:#FF6B00;"></i> Promoção 24h & Notificações
@@ -495,8 +495,8 @@
             <section id="view-products" class="panel-view">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
                     <div>
-                        <h2 class="view-title"><i class="fa-solid fa-box-archive" style="color:var(--primary);"></i> Catálogo de Produtos e Beats</h2>
-                        <p style="color:var(--text-muted); font-size:0.95rem;">Gerencie os cursos, FLP, drumkits, plugins e beats que aparecem para os clientes.</p>
+                        <h2 class="view-title"><i class="fa-solid fa-box-archive" style="color:var(--primary);"></i> Catálogo de Produtos</h2>
+                        <p style="color:var(--text-muted); font-size:0.95rem;">Gerencie os cursos, FLP, drumkits, drumkits dos artistas e e-books disponíveis no catálogo.</p>
                     </div>
                     <button class="btn-action btn-primary" onclick="openProductModal()"><i class="fa-solid fa-plus-circle"></i> Cadastrar Novo Produto</button>
                 </div>
@@ -585,7 +585,7 @@
                         <div>
                             <label class="form-label">Tipo de Notificação</label>
                             <select id="notif-type-select" class="search-input" style="cursor:pointer;">
-                                <option value="service">Serviços Disponíveis (Mix/Master, Beats, etc.)</option>
+                                <option value="service">Serviços Disponíveis (Mix/Master, etc.)</option>
                                 <option value="new_product">Novos Produtos Disponíveis</option>
                                 <option value="link_updated">Atualização de Links</option>
                                 <option value="general">Aviso / Novidade Geral</option>
@@ -816,14 +816,11 @@
                     <div>
                         <label class="form-label"><i class="fa-solid fa-layer-group" style="color:var(--primary);"></i> Categoria (`categoria`)</label>
                         <select id="p-categoria" class="search-input" style="cursor:pointer;" onchange="toggleCursosSection()">
-                            <option value="beats">beats</option>
                             <option value="drumkits">drumkits</option>
                             <option value="drumkitsdosartistas">drumkitsdosartistas</option>
-                            <option value="plugins">plugins</option>
-                            <option value="cursos" selected>cursos</option>
                             <option value="flp">flp</option>
                             <option value="ebooks">ebooks</option>
-                            <option value="loop kit">loop kit</option>
+                            <option value="cursos" selected>cursos</option>
                         </select>
                     </div>
                 </div>
@@ -843,6 +840,12 @@
                 </div>
 
                 <div id="cursos-section" style="display:none; background:rgba(255,255,255,0.02); padding:1.2rem; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+                    <div style="background:rgba(37, 211, 102, 0.08); padding:1rem; border-radius:var(--radius-md); border:1px solid rgba(37, 211, 102, 0.35); margin-bottom:1.2rem;">
+                        <label class="form-label" style="color:#25D366;"><i class="fa-brands fa-whatsapp"></i> Link do Grupo do WhatsApp da Turma (`whatsappGroupLink`)</label>
+                        <input type="url" id="p-whatsappGroupLink" class="search-input" placeholder="https://chat.whatsapp.com/...">
+                        <span style="font-size:0.75rem; color:var(--text-muted); margin-top:4px; display:block;">Exibido apenas para alunos com acesso liberado a este curso.</span>
+                    </div>
+
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid var(--border-color); padding-bottom:8px;">
                         <label class="form-label" style="margin:0; color:var(--primary); font-size:0.85rem;"><i class="fa-solid fa-graduation-cap"></i> Módulos e Aulas do Curso (Vídeos & Downloads por Aula)</label>
                         <button type="button" class="btn-action btn-secondary" onclick="addModuloUI()" style="font-size:0.75rem; padding:6px 12px;"><i class="fa-solid fa-plus"></i> Adicionar Módulo</button>
@@ -953,17 +956,31 @@
 
     <script>
     // =========================================================
-    // CONFIGURAÇÃO DO FIREBASE (COLE AQUI AS CHAVES DO SEU PROJETO)
+    // CONFIGURAÇÃO DO FIREBASE
     // =========================================================
     const firebaseConfig = {
         apiKey: "AIzaSyAccxyuNdi_E9Dpz0YPnWZwRC6mBU0AcVo",
-            authDomain: "loneke-site-oficial.firebaseapp.com",
-            projectId: "loneke-site-oficial",
-            storageBucket: "loneke-site-oficial.firebasestorage.app",
-            messagingSenderId: "716824234386",
-            appId: "1:716824234386:web:9bd3a8359ba388eb0dd94b",
-            measurementId: "G-MGJJPNDTM0"
+        authDomain: "loneke-site-oficial.firebaseapp.com",
+        projectId: "loneke-site-oficial",
+        storageBucket: "loneke-site-oficial.firebasestorage.app",
+        messagingSenderId: "716824234386",
+        appId: "1:716824234386:web:9bd3a8359ba388eb0dd94b",
+        measurementId: "G-MGJJPNDTM0"
     };
+
+    const ALLOWED_CATEGORIES = ['drumkits', 'drumkitsdosartistas', 'flp', 'ebooks', 'cursos'];
+
+    function isAllowedCatalogProduct(prod) {
+        const norm = String(prod?.categoria || '').toLowerCase().replace(/[\s\-]+/g, '');
+        return (
+            norm.includes('drumkit') ||
+            norm.includes('artista') ||
+            norm.includes('flp') ||
+            norm.includes('flstudio') ||
+            norm.includes('ebook') ||
+            norm.includes('curso')
+        );
+    }
 
     let db = null;
     let auth = null;
@@ -1068,6 +1085,11 @@
                 db.collection('pedidos').get()
             ]);
 
+            let catalogProductsCount = 0;
+            prodSnap.forEach(doc => {
+                if (isAllowedCatalogProduct(doc.data())) catalogProductsCount++;
+            });
+
             let approvedRevenue = 0;
             let pendingCount = 0;
             const now = Date.now();
@@ -1089,7 +1111,7 @@
 
             document.getElementById('kpi-revenue').innerText = `${approvedRevenue.toLocaleString('pt-AO')} Kz`;
             document.getElementById('kpi-sales-pending').innerText = pendingCount;
-            document.getElementById('kpi-products-total').innerText = prodSnap.size;
+            document.getElementById('kpi-products-total').innerText = catalogProductsCount;
             document.getElementById('kpi-users').innerText = userSnap.size;
 
             const badge = document.getElementById('sidebar-pending-badge');
@@ -1174,6 +1196,7 @@
 
         snap.forEach(doc => {
             const p = { id: doc.id, ...doc.data() };
+            if (!isAllowedCatalogProduct(p)) return;
             cachedProducts.push(p);
             tbody.innerHTML += `
                 <tr>
@@ -1285,7 +1308,6 @@
         return items;
     }
 
-
     function buildFullImageUrl(raw) {
         const val = String(raw || '').trim();
         if (!val) return '';
@@ -1316,10 +1338,10 @@
         reader.readAsDataURL(file);
     }
 
-function openProductModal() {
+    function openProductModal() {
         editingProductId = null;
         document.getElementById('modal-title-text').innerText = 'Cadastrar Novo Produto';
-        ['p-titulo', 'p-linkCursoCompleto', 'p-product_id', 'p-slug', 'p-precoAntigo', 'p-precoAtual', 'p-linkCheckout', 'p-videoLink', 'p-linkMaterial', 'p-descricao', 'p-imagem-url'].forEach(id => {
+        ['p-titulo', 'p-linkCursoCompleto', 'p-whatsappGroupLink', 'p-product_id', 'p-slug', 'p-precoAntigo', 'p-precoAtual', 'p-linkCheckout', 'p-videoLink', 'p-linkMaterial', 'p-descricao', 'p-imagem-url'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.value = '';
         });
@@ -1347,8 +1369,9 @@ function openProductModal() {
         editingProductId = id;
         document.getElementById('modal-title-text').innerText = 'Editar Produto';
         document.getElementById('p-titulo').value = p.titulo || '';
-        document.getElementById('p-categoria').value = p.categoria || 'cursos';
+        document.getElementById('p-categoria').value = ALLOWED_CATEGORIES.includes(p.categoria) ? p.categoria : 'cursos';
         document.getElementById('p-linkCursoCompleto').value = p.linkCursoCompleto || p.linkDownload || '';
+        document.getElementById('p-whatsappGroupLink').value = p.whatsappGroupLink || p.grupoWhatsapp || '';
         document.getElementById('p-product_id').value = p.product_id || '';
         document.getElementById('p-slug').value = p.slug || '';
         document.getElementById('p-vendas').value = p.vendas || 0;
@@ -1374,9 +1397,15 @@ function openProductModal() {
             showToast('Informe o título do produto.', 'warning');
             return;
         }
+        const categoria = document.getElementById('p-categoria').value;
+        const whatsappGroupLink = categoria === 'cursos'
+            ? document.getElementById('p-whatsappGroupLink').value.trim()
+            : '';
+
         const payload = {
             titulo,
-            categoria: document.getElementById('p-categoria').value,
+            categoria,
+            whatsappGroupLink,
             linkCursoCompleto: document.getElementById('p-linkCursoCompleto').value.trim(),
             linkDownload: document.getElementById('p-linkCursoCompleto').value.trim(),
             product_id: document.getElementById('p-product_id').value.trim(),
@@ -1407,12 +1436,14 @@ function openProductModal() {
         }
         closeProductModal();
         loadProducts();
+        loadDashboardData();
     }
     
     async function deleteProduct(id) {
         await db.collection('produtos').doc(id).delete();
         showToast('Produto removido.', 'info');
         loadProducts();
+        loadDashboardData();
     }
 
     // =========================================================
@@ -1615,7 +1646,6 @@ function openProductModal() {
     // INICIALIZAÇÃO RÁPIDA AO CARREGAR O DOM
     // =========================================================
     document.addEventListener('DOMContentLoaded', () => {
-        // Garante que o ecrã de carregamento desaparece no máximo em 800ms
         setTimeout(hidePreloader, 800);
 
         try {
@@ -1626,7 +1656,6 @@ function openProductModal() {
             auth = firebase.auth();
             storage = firebase.storage();
 
-            // Cache offline para abrir os painéis instantaneamente nas próximas visitas
             db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
             auth.onAuthStateChanged(user => {
@@ -1672,7 +1701,6 @@ function openProductModal() {
 
             try {
                 if (!isEditing && titulo) {
-                    // Notifica todos os clientes que um novo produto foi cadastrado
                     await db.collection('notifications').add({
                         type: 'new_product',
                         title: 'Novo Produto Cadastrado!',
@@ -1681,7 +1709,6 @@ function openProductModal() {
                         createdAt: firebase.firestore.FieldValue.serverTimestamp()
                     });
                 } else if (isEditing && titulo) {
-                    // Verifica se houve atualização de links principais ou links das aulas
                     const linksUpdated = (newMainLink && newMainLink !== oldMainLink) || (newModulosJson !== oldModulosJson);
                     if (linksUpdated) {
                         await db.collection('notifications').add({
@@ -1714,6 +1741,7 @@ function openProductModal() {
             let hasPromoRows = false;
             pSnap.forEach(doc => {
                 const p = doc.data();
+                if (!isAllowedCatalogProduct(p)) return;
                 const title = p.titulo || 'Sem Título';
                 const normalPrice = Number(p.precoAtual || 0);
 
@@ -1787,7 +1815,7 @@ function openProductModal() {
                 return;
             }
 
-            const expiresAt = Date.now() + (24 * 60 * 60 * 1000); // Expira exatamente em 24 horas
+            const expiresAt = Date.now() + (24 * 60 * 60 * 1000);
             const pDoc = await db.collection('produtos').doc(productId).get();
             const title = pDoc.exists ? (pDoc.data().titulo || 'Produto VIP') : 'Produto VIP';
 
@@ -1924,7 +1952,6 @@ function openProductModal() {
 
             let secondaryApp = null;
             try {
-                // Instância secundária para não derrubar a sessão do admin atual
                 const existing = firebase.apps.find(a => a.name === 'AdminCreateUserApp');
                 secondaryApp = existing || firebase.initializeApp(firebaseConfig, 'AdminCreateUserApp');
                 const secondaryAuth = secondaryApp.auth();
@@ -1935,7 +1962,6 @@ function openProductModal() {
 
                 await newUser.updateProfile({ displayName }).catch(() => {});
 
-                // Salva no Firestore usando o mesmo UID do Auth já com os produtos marcados
                 await db.collection('users').doc(newUser.uid).set({
                     uid: newUser.uid,
                     name: displayName,
