@@ -13,7 +13,7 @@
     <!-- Font Awesome Icons 6.5.1 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-<!-- SweetAlert2 -->
+    <!-- SweetAlert2 -->
     <script defer src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <!-- Firebase SDK Compat v10.8.0 -->
@@ -55,12 +55,7 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            user-select: none;
             -webkit-user-drag: none;
-        }
-
-        input, textarea, select {
-            user-select: text;
         }
 
         body {
@@ -350,7 +345,7 @@
         .vertical-video-wrapper {
             position: relative;
             width: 100%;
-            padding-top: 177.78%; /* Proporção 9:16 */
+            padding-top: 177.78%;
             background: #000;
         }
 
@@ -391,6 +386,8 @@
         .btn-secondary:hover { background: rgba(255,255,255,0.15); transform: translateY(-2px); }
         .btn-success { background: rgba(16, 185, 129, 0.25); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.5); }
         .btn-success:hover { background: var(--success); color: #FFF; }
+        .btn-whatsapp { background: rgba(37, 211, 102, 0.18); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.45); }
+        .btn-whatsapp:hover { background: #25D366; color: #06140b; }
 
         /* CARRINHO DE COMPRAS */
         .cart-item {
@@ -424,6 +421,10 @@
         .lms-module-title { padding: 12px 14px; background: rgba(255,255,255,0.06); font-size: 0.86rem; font-weight: 800; color: #FFF; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none; }
         .lms-module-title-left { display: flex; align-items: flex-start; gap: 8px; min-width: 0; flex: 1; }
         .lms-module-name-text { word-break: break-word; overflow-wrap: anywhere; line-height: 1.35; }
+        .lms-module-chevron { transition: transform 0.2s ease; font-size: 0.78rem; color: var(--text-muted); }
+        .lms-module-card.collapsed .lms-module-chevron { transform: rotate(-90deg); }
+        .lms-module-lessons { display: flex; flex-direction: column; }
+        .lms-module-card.collapsed .lms-module-lessons { display: none; }
         .lms-lesson-item { padding: 11px 14px; display: flex; align-items: flex-start; gap: 10px; font-size: 0.84rem; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05); transition: var(--transition); min-height: 44px; }
         .lms-lesson-item:last-child { border-bottom: none; }
         .lms-lesson-item > i { margin-top: 2px; flex-shrink: 0; }
@@ -432,6 +433,7 @@
         .lms-lesson-meta { font-size: 0.7rem; color: var(--warning); line-height: 1.25; }
         .lms-lesson-item:hover { background: rgba(255,255,255,0.08); color: #FFF; }
         .lms-lesson-item.active { background: rgba(229, 9, 20, 0.25); color: #FFF; font-weight: 700; border-left: 3px solid var(--primary); }
+        .lms-support-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
         .payment-methods-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; margin-bottom: 1.2rem; }
         .method-card { background: rgba(10, 10, 12, 0.6); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem 0.4rem; text-align: center; cursor: pointer; transition: var(--transition); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; }
@@ -444,9 +446,6 @@
 
         .upload-file-area { border: 2px dashed rgba(255, 255, 255, 0.2); border-radius: var(--radius-md); padding: 1.2rem; text-align: center; background: rgba(10, 10, 12, 0.5); cursor: pointer; transition: var(--transition); }
         .upload-file-area:hover { border-color: var(--primary); background: rgba(229, 9, 20, 0.05); }
-
-        .swal2-popup-dark { background: #12121a !important; border: 1px solid rgba(229, 9, 20, 0.4) !important; border-radius: 20px !important; color: #FFFFFF !important; }
-        .swal2-title-dark { font-family: 'Montserrat', sans-serif !important; font-weight: 800 !important; }
 
         @media (max-width: 1024px) {
             #sidebar { transform: translateX(-100%); box-shadow: 10px 0 30px rgba(0, 0, 0, 0.8); z-index: 99999 !important; }
@@ -469,7 +468,6 @@
             .payment-methods-grid { grid-template-columns: 1fr; }
         }
 
-      
         /* BADGES E NOTIFICAÇÕES */
         .notif-card {
             background: var(--bg-card);
@@ -545,52 +543,9 @@
             font-size: 2rem;
             box-shadow: 0 0 25px rgba(245, 158, 11, 0.3);
         }
-
-        /* Módulos recolhíveis (abrir/fechar para ver todas as aulas) */
-.lms-module-title {
-    cursor: pointer;
-    justify-content: space-between;
-    user-select: none;
-}
-.lms-module-title-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-.lms-module-chevron {
-    transition: transform 0.2s ease;
-    font-size: 0.78rem;
-    color: var(--text-muted);
-}
-.lms-module-card.collapsed .lms-module-chevron {
-    transform: rotate(-90deg);
-}
-.lms-module-lessons {
-    display: flex;
-    flex-direction: column;
-}
-.lms-module-card.collapsed .lms-module-lessons {
-    display: none;
-}
-.lms-support-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-.btn-whatsapp {
-    background: rgba(37, 211, 102, 0.18);
-    color: #25D366;
-    border: 1px solid rgba(37, 211, 102, 0.45);
-}
-.btn-whatsapp:hover {
-    background: #25D366;
-    color: #06140b;
-}
-
     </style>
 </head>
-<body oncontextmenu="return false;" onkeydown="if(event.keyCode==123 || (event.ctrlKey && event.shiftKey && (event.keyCode==73 || event.keyCode==74)) || (event.ctrlKey && (event.keyCode==85 || event.keyCode==83))) return false;">
+<body>
 
     <!-- PRELOADER -->
     <div id="preloader">
@@ -630,8 +585,7 @@
             </div>
         </header>
 
-
-<!-- SIDEBAR -->
+        <!-- SIDEBAR -->
         <aside id="sidebar">
             <div class="sidebar-scroll-content">
                 <div class="user-profile-box">
@@ -702,7 +656,6 @@
                 <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom: 2rem;">Assista aos vídeos tutoriais passo a passo para aprender a navegar e utilizar a plataforma.</p>
                 
                 <div class="vertical-video-grid">
-                    <!-- VÍDEO 1: COMO COMPRAR UM PRODUTO -->
                     <div class="vertical-video-card">
                         <div class="vertical-video-wrapper">
                             <iframe data-src="https://player.cloudinary.com/embed/?cloud_name=lel7b08p&public_id=COMO_COMPRAR_UM_PRODUTO" 
@@ -716,7 +669,6 @@
                         </div>
                     </div>
 
-                    <!-- VÍDEO 2: COMO RECUPERAR A SENHA -->
                     <div class="vertical-video-card">
                         <div class="vertical-video-wrapper">
                             <iframe data-src="https://www.youtube.com/embed/Ei7sOyLvpXI" 
@@ -730,7 +682,6 @@
                         </div>
                     </div>
 
-                    <!-- VÍDEO 3: COMO ENVIAR MENSAGEM E EDITAR PERFIL -->
                     <div class="vertical-video-card">
                         <div class="vertical-video-wrapper">
                             <iframe data-src="https://www.youtube.com/embed/napq2MZK0Hs" 
@@ -744,7 +695,6 @@
                         </div>
                     </div>
 
-                    <!-- VÍDEO 4: COMO BAIXAR OS PRODUTOS COMPRADOS -->
                     <div class="vertical-video-card">
                         <div class="vertical-video-wrapper">
                             <iframe data-src="https://www.youtube.com/embed/pvtoCBUzVL4" 
@@ -760,14 +710,11 @@
                 </div>
             </section>
 
-            <!-- 3. DEPOIMENTOS DOS CLIENTES VIEW (NOVA SEÇÃO) -->
+            <!-- 3. DEPOIMENTOS DOS CLIENTES VIEW -->
             <section id="view-testimonials" class="panel-view">
                 <h2 class="view-title"><i class="fa-solid fa-users-viewfinder" style="color:#FFD700;"></i> Depoimentos dos Clientes</h2>
                 <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom: 2rem;">Veja o feedback e a experiência real de outros produtores e clientes que utilizam as nossas ferramentas.</p>
-                
-                <div class="vertical-video-grid" id="testimonials-list">
-                    <!-- Vídeos injetados dinamicamente via depoimento.js -->
-                </div>
+                <div class="vertical-video-grid" id="testimonials-list"></div>
             </section>
 
             <!-- 4. BONUS EXCLUSIVOS VIEW -->
@@ -880,7 +827,7 @@
                 </div>
             </section>
 
-            <!-- NOVA SEÇÃO: NOTIFICAÇÕES -->
+            <!-- NOTIFICAÇÕES -->
             <section id="view-notifications" class="panel-view">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
                     <div>
@@ -904,7 +851,7 @@
                 </div>
             </section>
 
-            <!-- NOVA SEÇÃO: PROMOÇÃO 24H -->
+            <!-- PROMOÇÃO 24H -->
             <section id="view-promo-24h" class="panel-view">
                 <h2 class="view-title"><i class="fa-solid fa-fire-flame-curved" style="color:#FF6B00;"></i> Promoção Relâmpago 24h</h2>
                 <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom: 2rem;">Aproveite descontos exclusivos por tempo limitado. Assim que o cronómetro zerar, a oferta expira automaticamente!</p>
@@ -920,11 +867,8 @@
                 <h3 style="font-family:'Montserrat',sans-serif; font-size:1.2rem; font-weight:800; color:#FFF;"><i class="fa-solid fa-cart-shopping" style="color:var(--primary);"></i> Meu Carrinho</h3>
                 <button onclick="closeCartModal()" class="icon-btn" style="width:32px; height:32px; border:none; background:rgba(255,255,255,0.08);"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div id="cart-items-container" style="max-height:300px; overflow-y:auto;">
-                <!-- Itens inseridos dinamicamente -->
-            </div>
+            <div id="cart-items-container" style="max-height:300px; overflow-y:auto;"></div>
             
-            <!-- EXIBIÇÃO DE TOTAL E DESCONTO DE 10% -->
             <div style="display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--border-color); padding-top:12px;">
                 <div id="cart-discount-banner" style="display:none; background:rgba(16, 185, 129, 0.15); border:1px dashed var(--success); padding:8px 12px; border-radius:8px; font-size:0.8rem; color:var(--success); font-weight:700; text-align:center;">
                     🔥 Desconto de 10% aplicado para 2 ou mais produtos!
@@ -953,12 +897,8 @@
                 <button onclick="closeClientCheckoutModal()" class="icon-btn" style="width:36px; height:36px; border:none; background:rgba(255,255,255,0.08);"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <!-- RESUMO DOS PRODUTOS COM DESCONTO -->
-            <div id="chk-summary-box" style="display:flex; flex-direction:column; gap:8px; background:rgba(255,255,255,0.03); padding:1rem; border-radius:var(--radius-md); border:1px solid var(--border-color); margin-bottom:1.5rem;">
-                <!-- Lista de itens do checkout -->
-            </div>
+            <div id="chk-summary-box" style="display:flex; flex-direction:column; gap:8px; background:rgba(255,255,255,0.03); padding:1rem; border-radius:var(--radius-md); border:1px solid var(--border-color); margin-bottom:1.5rem;"></div>
 
-            <!-- METODO PAGAMENTO -->
             <label class="form-label"><i class="fa-solid fa-credit-card" style="color:var(--primary);"></i> Método de Pagamento</label>
             <div class="payment-methods-grid">
                 <div class="method-card active" data-method="transfer" id="chk-method-transfer" onclick="selectClientPaymentMethod('transfer')">
@@ -971,7 +911,6 @@
                 </div>
             </div>
 
-            <!-- DADOS BANCARIOS -->
             <div id="chk-panel-transfer" style="display:block; background:rgba(0,0,0,0.4); padding:1rem; border-radius:var(--radius-md); border:1px dashed var(--border-color); margin-bottom:1.2rem;">
                 <p style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">BANCO BAI - ANGOLA</p>
                 <p style="font-size:0.85rem; color:#FFF; font-weight:700; margin-top:2px;">TITULAR: JOSÉ EDUARDO LONEKE</p>
@@ -989,7 +928,6 @@
                 </div>
             </div>
 
-            <!-- UPLOAD DE COMPROVATIVO -->
             <div>
                 <label class="form-label"><i class="fa-solid fa-cloud-arrow-up" style="color:var(--primary);"></i> Anexar Comprovativo (Verificação Inteligente por OCR)</label>
                 <div class="upload-file-area" onclick="document.getElementById('chk-file-input').click()">
@@ -1021,7 +959,6 @@
 
     <!-- MODAL PLAYER DE CURSOS -->
     <div id="course-modal" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.95); display:none; align-items:center; justify-content:center; z-index:20000; padding:1rem;">
-       
         <div class="lms-modal-content">
             <div class="lms-header">
                 <div>
@@ -1029,6 +966,9 @@
                     <h3 style="font-family:'Montserrat',sans-serif; font-size:1.2rem; font-weight:800; color:#FFF;" id="lms-course-title">Nome do Curso</h3>
                 </div>
                 <div class="lms-support-actions">
+                    <a id="lms-whatsapp-group-btn" href="#" target="_blank" rel="noopener" class="btn-action btn-whatsapp" style="display:none; width:auto; padding:8px 14px; font-size:0.78rem;">
+                        <i class="fa-brands fa-whatsapp"></i> Grupo WhatsApp
+                    </a>
                     <button type="button" onclick="openCourseAdminChat()" class="btn-action btn-secondary" style="width:auto; padding:8px 14px; font-size:0.78rem;">
                         <i class="fa-solid fa-comment-dots" style="color:var(--primary);"></i> Msg ao Admin
                     </button>
@@ -1052,7 +992,6 @@
                     <div class="lms-video-wrapper">
                         <iframe id="lms-iframe-player" allowfullscreen onload="hideLmsProcessing()"></iframe>
 
-                        <!-- TELA DE CADEADO QUANDO A AULA NÃO TEM LINK -->
                         <div id="lms-locked-lesson-screen" class="lms-locked-overlay">
                             <div class="lms-locked-icon">
                                 <i class="fa-solid fa-lock"></i>
@@ -1081,7 +1020,7 @@
                             <div style="font-weight:800; font-size:0.92rem; color:#FFF;"><i class="fa-solid fa-cloud-arrow-down" style="color:var(--success);"></i> Material da Aula</div>
                             <p style="font-size:0.78rem; color:var(--text-muted);">Recursos adicionais anexados.</p>
                         </div>
-                        <a id="lms-download-material-link" href="#" target="_blank" class="btn-action btn-success" style="width:auto; text-decoration:none;">
+                        <a id="lms-download-material-link" href="#" target="_blank" rel="noopener" class="btn-action btn-success" style="width:auto; text-decoration:none;">
                             <i class="fa-solid fa-download"></i> Baixar Material
                         </a>
                     </div>
@@ -1128,18 +1067,16 @@
             </div>
         </div>
     </div>
-<script>
-    // =========================================================
-    // CONFIGURAÇÃO DO FIREBASE (COLE AS CHAVES DO SEU PROJETO)
-    // =========================================================
+
+    <script>
     const firebaseConfig = {
         apiKey: "AIzaSyAccxyuNdi_E9Dpz0YPnWZwRC6mBU0AcVo",
-            authDomain: "loneke-site-oficial.firebaseapp.com",
-            projectId: "loneke-site-oficial",
-            storageBucket: "loneke-site-oficial.firebasestorage.app",
-            messagingSenderId: "716824234386",
-            appId: "1:716824234386:web:9bd3a8359ba388eb0dd94b",
-            measurementId: "G-MGJJPNDTM0"
+        authDomain: "loneke-site-oficial.firebaseapp.com",
+        projectId: "loneke-site-oficial",
+        storageBucket: "loneke-site-oficial.firebasestorage.app",
+        messagingSenderId: "716824234386",
+        appId: "1:716824234386:web:9bd3a8359ba388eb0dd94b",
+        measurementId: "G-MGJJPNDTM0"
     };
 
     let db = null;
@@ -1157,6 +1094,7 @@
     let activeCourseProduct = null;
     let activeCourseLessons = [];
     let currentLessonIndex = 0;
+    let notificationsUnsubscribe = null;
 
     function hidePreloader() {
         const preloader = document.getElementById('preloader');
@@ -1232,9 +1170,6 @@
         if (window.innerWidth <= 1024) toggleSidebar(false);
     }
 
-    // =========================================================
-    // RENDERIZAÇÃO DE PRODUTOS (COMPRADOS, BÓNUS, DISPONÍVEIS)
-    // =========================================================
     function createProductCardHTML(p, isUnlocked) {
         const thumb = p.imagem || p.imageUrl || p.capa || 'https://via.placeholder.com/300x180';
         const pTitle = p.titulo || p.title || p.nome || 'Produto VIP';
@@ -1305,9 +1240,6 @@
         }
     }
 
-    // =========================================================
-    // CARRINHO & CHECKOUT COM OCR SOB DEMANDA
-    // =========================================================
     function saveCart() {
         localStorage.setItem('loneke_cart', JSON.stringify(shoppingCart));
         updateCartUI();
@@ -1460,9 +1392,6 @@
         }
     }
 
-    // =========================================================
-    // PLAYER DE CURSOS, VÍDEO DEMO E DOWNLOADS
-    // =========================================================
     function formatEmbedVideoUrl(url) {
         const raw = String(url || '').trim();
         if (!raw) return '';
@@ -1491,98 +1420,32 @@
         if (el) el.style.display = 'none';
     }
 
-   function toggleLmsModule(moduleCardId) {
-    const card = document.getElementById(moduleCardId);
-    if (card) card.classList.toggle('collapsed');
-}
-
-function setAllLmsModulesCollapsed(collapsed) {
-    document.querySelectorAll('#lms-modules-container .lms-module-card').forEach(card => {
-        card.classList.toggle('collapsed', Boolean(collapsed));
-    });
-}
-
-function openCourseAdminChat() {
-    const cursoNome = activeCourseProduct?.titulo || 'Curso VIP';
-    const aulaAtual = activeCourseLessons[currentLessonIndex]?.title || '';
-    const input = document.getElementById('client-chat-input');
-
-    closeCourseModal();
-    switchView('chat');
-
-    if (input) {
-        input.value = `Olá Admin, dúvida no curso "${cursoNome}"${aulaAtual ? ` (${aulaAtual})` : ''}: `;
-        input.focus();
+    function toggleLmsModule(moduleCardId) {
+        const card = document.getElementById(moduleCardId);
+        if (card) card.classList.toggle('collapsed');
     }
-}
 
-renderLmsSidebarModules = function(prod) {
-    const container = document.getElementById('lms-modules-container');
-    if (!container) return;
-    container.innerHTML = '';
-
-    const modules = prod.modulos || [];
-    document.getElementById('lms-total-modules').innerText = `${modules.length} Módulo(s)`;
-
-    let globalLessonIdx = 0;
-    modules.forEach((mod, mIdx) => {
-        const aulas = mod.aulas || [];
-        const cardId = `lms-module-card-${mIdx}`;
-        let lessonsHtml = '';
-
-        aulas.forEach((aula) => {
-            const currentIdx = globalLessonIdx;
-            const rawUrl = aula.videoUrl || aula.url || aula.video || aula.youtubeUrl || '';
-            const hasLink = String(rawUrl).trim() !== '';
-
-            lessonsHtml += `
-                <div class="lms-lesson-item" id="lms-lesson-item-${currentIdx}" data-module-card="${cardId}" onclick="loadLessonByIndex(${currentIdx})">
-                    ${hasLink
-                        ? `<i class="fa-solid fa-circle-play" style="color:var(--success);"></i>`
-                        : `<i class="fa-solid fa-lock" style="color:var(--warning);" title="Assista a aula anterior - Links em atualização"></i>`
-                    }
-                    <div style="display:flex; flex-direction:column;">
-                        <span>${escapeHtml(aula.titulo || aula.nome || 'Aula ' + (currentIdx + 1))}</span>
-                        ${!hasLink ? `<span style="font-size:0.7rem; color:var(--warning);">Assista a aula anterior • Links em atualização</span>` : ''}
-                    </div>
-                </div>
-            `;
-            globalLessonIdx++;
+    function setAllLmsModulesCollapsed(collapsed) {
+        document.querySelectorAll('#lms-modules-container .lms-module-card').forEach(card => {
+            card.classList.toggle('collapsed', Boolean(collapsed));
         });
+    }
 
-        container.innerHTML += `
-            <div class="lms-module-card" id="${cardId}">
-                <div class="lms-module-title" onclick="toggleLmsModule('${cardId}')">
-                    <span class="lms-module-title-left">
-                        <i class="fa-solid fa-folder-open"></i>
-                        ${escapeHtml(mod.nome || mod.titulo || 'Módulo ' + (mIdx + 1))}
-                        <small style="color:var(--text-muted); font-weight:600;">(${aulas.length})</small>
-                    </span>
-                    <i class="fa-solid fa-chevron-down lms-module-chevron"></i>
-                </div>
-                <div class="lms-module-lessons">${lessonsHtml}</div>
-            </div>
-        `;
-    });
-};
-    function loadLessonByIndex(index) {
-        if (index < 0 || index >= activeCourseLessons.length) return;
-        currentLessonIndex = index;
-        const lesson = activeCourseLessons[index];
-        document.getElementById('lms-current-lesson-title').innerText = `${lesson.moduleName} - ${lesson.title}`;
-        document.getElementById('lms-lesson-counter').innerText = `Aula ${index + 1} de ${activeCourseLessons.length}`;
-        document.getElementById('lms-iframe-player').src = formatEmbedVideoUrl(lesson.videoUrl);
+    function openCourseAdminChat() {
+        const cursoNome = activeCourseProduct?.titulo || 'Curso VIP';
+        const aulaAtual = activeCourseLessons[currentLessonIndex]?.title || '';
+        const input = document.getElementById('client-chat-input');
 
-        document.querySelectorAll('.lms-lesson-item').forEach(el => el.classList.remove('active'));
-        const activeElem = document.getElementById(`lms-lesson-item-${index}`);
-        if (activeElem) {
-            activeElem.classList.add('active');
-            const parentCardId = activeElem.getAttribute('data-module-card');
-            const parentCard = parentCardId ? document.getElementById(parentCardId) : null;
-            if (parentCard) parentCard.classList.remove('collapsed');
+        closeCourseModal();
+        switchView('chat');
+
+        if (input) {
+            input.value = `Olá Admin, dúvida no curso "${cursoNome}"${aulaAtual ? ` (${aulaAtual})` : ''}: `;
+            input.focus();
         }
     }
-function renderFormationMaterialsGroup(sectionId, listId, items) {
+
+    function renderFormationMaterialsGroup(sectionId, listId, items) {
         const section = document.getElementById(sectionId);
         const list = document.getElementById(listId);
         if (!section || !list) return false;
@@ -1640,6 +1503,18 @@ function renderFormationMaterialsGroup(sectionId, listId, items) {
         document.getElementById('lms-course-category').innerText = prod.categoria || 'Formação VIP';
         document.getElementById('lms-course-title').innerText = prod.titulo || 'Curso VIP';
 
+        const waGroupBtn = document.getElementById('lms-whatsapp-group-btn');
+        const waGroupUrl = String(prod.whatsappGroupLink || prod.grupoWhatsapp || '').trim();
+        if (waGroupBtn) {
+            if (waGroupUrl) {
+                waGroupBtn.href = waGroupUrl;
+                waGroupBtn.style.display = 'inline-flex';
+            } else {
+                waGroupBtn.removeAttribute('href');
+                waGroupBtn.style.display = 'none';
+            }
+        }
+
         const fullBtn = document.getElementById('lms-download-full-course-btn');
         const hasFullLink = Boolean(String(prod.linkCursoCompleto || prod.linkDownload || '').trim());
         if (fullBtn) {
@@ -1667,7 +1542,6 @@ function renderFormationMaterialsGroup(sectionId, listId, items) {
         document.getElementById('course-modal').style.display = 'none';
     }
 
-
     function navigateLesson(delta) {
         loadLessonByIndex(currentLessonIndex + delta);
     }
@@ -1694,13 +1568,10 @@ function renderFormationMaterialsGroup(sectionId, listId, items) {
         const prod = allProductsCache.find(p => String(p.id || p.product_id) === String(productId));
         if (!prod) return;
         const link = prod.linkDownload || prod.linkCursoCompleto || prod.linkMaterial;
-        if (link) window.open(link, '_blank');
+        if (link) window.open(link, '_blank', 'noopener');
         else showToast('Link de download ainda não configurado.', 'warning');
     }
 
-    // =========================================================
-    // PERFIL, SENHA, DEPOIMENTOS E CHAT
-    // =========================================================
     function updateProfileAvatarPreview() {
         const url = document.getElementById('prof-photo-url').value.trim();
         const html = url ? `<img src="${escapeHtml(url)}" style="width:100%; height:100%; object-fit:cover;">` : `<i class="fa-solid fa-user"></i>`;
@@ -1811,9 +1682,6 @@ function renderFormationMaterialsGroup(sectionId, listId, items) {
         else window.location.href = 'login.html';
     }
 
-    // =========================================================
-    // INICIALIZAÇÃO RÁPIDA DO PORTAL DO CLIENTE
-    // =========================================================
     async function initClientPortal() {
         setTimeout(hidePreloader, 800);
         try {
@@ -1863,14 +1731,14 @@ function renderFormationMaterialsGroup(sectionId, listId, items) {
     document.addEventListener('DOMContentLoaded', () => {
         initClientPortal();
     });
-</script>
+    </script>
+
     <!-- SCRIPT PRINCIPAL INTEGRAÇÃO LONEKE VIP -->
-<script>
+    <script>
         let allNotificationsCache = [];
         let currentNotifFilter = 'all';
         let promoIntervalId = null;
 
-        // 1. VERIFICAÇÃO DE PROMOÇÃO 24H ATIVA E PREÇO EFETIVO
         function isPromo24hActive(prod) {
             if (!prod || !prod.promo24hActive || !prod.promo24hExpiresAt) return false;
             const expiresMs = typeof prod.promo24hExpiresAt === 'number'
@@ -1912,7 +1780,6 @@ function renderFormationMaterialsGroup(sectionId, listId, items) {
             }, 1000);
         }
 
-        // 2. SOBRESCREVE RENDERIZAÇÃO DE PRODUTOS PARA INCLUIR PROMOÇÃO 24H
         const _originalRenderAllProductsViews = renderAllProductsViews;
         renderAllProductsViews = function() {
             _originalRenderAllProductsViews();
@@ -1946,7 +1813,6 @@ function renderFormationMaterialsGroup(sectionId, listId, items) {
             });
         };
 
-        // 3. CARD DE PRODUTO COM CRONÓMETRO E PREÇO PROMOCIONAL 24H
         createProductCardHTML = function(p, isUnlocked) {
             const thumb = p.imagem || p.imageUrl || p.capa || 'https://via.placeholder.com/300x180';
             const pTitle = p.titulo || p.title || p.nome || 'Produto VIP';
@@ -2017,7 +1883,6 @@ function renderFormationMaterialsGroup(sectionId, listId, items) {
             `;
         };
 
-        // 4. ATUALIZA CARRINHO E CHECKOUT PARA USAR O PREÇO DA PROMOÇÃO 24H
         updateCartUI = function() {
             const badge = document.getElementById('cart-count-badge');
             if (badge) badge.innerText = shoppingCart.length;
@@ -2054,15 +1919,14 @@ function renderFormationMaterialsGroup(sectionId, listId, items) {
                 `;
             });
 
-            let finalTotal = shoppingCart.length >= 2 ? subtotal * 0.90 : subtotal;
+            const finalTotal = shoppingCart.length >= 2 ? subtotal * 0.90 : subtotal;
             if (discountBanner) discountBanner.style.display = shoppingCart.length >= 2 ? 'block' : 'none';
             if (totalEl) totalEl.innerText = formatPrice(finalTotal);
         };
 
         const _origOpenCheckout = openClientCheckoutModal;
         openClientCheckoutModal = function(productInput) {
-            // Normaliza produtos para usar precoAtual efetivo (incluindo promo 24h)
-            let ids = Array.isArray(productInput)
+            const ids = Array.isArray(productInput)
                 ? productInput.map(i => typeof i === 'object' ? String(i.id || i.product_id) : String(i))
                 : [typeof productInput === 'object' ? String(productInput.id || productInput.product_id) : String(productInput)];
 
@@ -2079,16 +1943,19 @@ function renderFormationMaterialsGroup(sectionId, listId, items) {
             allProductsCache = backupCache;
         };
 
-        // 5. SISTEMA DE NOTIFICAÇÕES EM TEMPO REAL
         function listenNotifications() {
-            db.collection('notifications')
+            if (!db) return;
+            if (typeof notificationsUnsubscribe === 'function') {
+                notificationsUnsubscribe();
+                notificationsUnsubscribe = null;
+            }
+            notificationsUnsubscribe = db.collection('notifications')
                 .orderBy('createdAt', 'desc')
                 .limit(50)
                 .onSnapshot(snapshot => {
                     allNotificationsCache = [];
                     snapshot.forEach(doc => {
                         const data = doc.data();
-                        // Se for notificação de link atualizado de um produto específico, exibe para quem comprou ou para todos se não houver restrição
                         if (data.targetAudience === 'buyers' && data.productId) {
                             if (!userUnlockedProductIds.has(String(data.productId))) return;
                         }
@@ -2186,8 +2053,7 @@ function renderFormationMaterialsGroup(sectionId, listId, items) {
             }).join('');
         }
 
-        // 6. AULAS SEM LINK COM CADEADO E MENSAGEM NA SIDEBAR E NO PLAYER (COM ACORDEÃO)
-        renderLmsSidebarModules = function(prod) {
+        function renderLmsSidebarModules(prod) {
             const container = document.getElementById('lms-modules-container');
             if (!container) return;
             container.innerHTML = '';
@@ -2244,9 +2110,9 @@ function renderFormationMaterialsGroup(sectionId, listId, items) {
                     </div>
                 `;
             });
-        };
+        }
 
-        loadLessonByIndex = function(index) {
+        function loadLessonByIndex(index) {
             if (index < 0 || index >= activeCourseLessons.length) return;
 
             currentLessonIndex = index;
@@ -2302,9 +2168,8 @@ function renderFormationMaterialsGroup(sectionId, listId, items) {
                 const parentCard = parentCardId ? document.getElementById(parentCardId) : null;
                 if (parentCard) parentCard.classList.remove('collapsed');
             }
-        };
+        }
 
-        // 7. INTEGRAÇÃO NA INICIALIZAÇÃO E TROCA DE ABAS
         const _origInitClientPortal = initClientPortal;
         initClientPortal = async function() {
             await _origInitClientPortal();
